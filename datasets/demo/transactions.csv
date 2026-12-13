@@ -1,0 +1,11 @@
+txn_id,date,from_account,from_holder,to_account,to_holder,amount,currency,reference
+TX-1001,2025-01-15,GB-MTS-0042,Meridian Treasury Services Ltd,AE-OTF-3310,Ostrava Trading FZE,2500000,GBP,Loan drawdown
+TX-1002,2025-01-29,AE-OTF-3310,Ostrava Trading FZE,IE-HTF-7781,Halcyon Trade Finance Ltd,2380000,GBP,Facility repayment
+TX-1003,2025-02-10,IE-HTF-7781,Halcyon Trade Finance Ltd,AE-GNL-2207,Greyline Nominees Ltd,2310000,GBP,Advisory fee
+TX-1004,2025-02-24,AE-GNL-2207,Greyline Nominees Ltd,GB-MTS-0042,Meridian Treasury Services Ltd,2250000,GBP,Share subscription
+TX-1005,2025-03-14,KY-BCP-1190,Bastion Capital Partners,GB-MTS-0042,Meridian Treasury Services Ltd,58000000,GBP,Corvane Logistics consideration
+TX-1006,2025-03-02,AE-GNL-2207,Greyline Nominees Ltd,KY-BCP-1190,Bastion Capital Partners,15000000,GBP,Capital contribution
+TX-1007,2025-04-08,GB-MTS-0042,Meridian Treasury Services Ltd,GB-CVL-1188,Corvane Logistics Ltd,750000,GBP,Intercompany settlement
+TX-1008,2025-05-19,AE-OTF-3310,Ostrava Trading FZE,AE-GNL-2207,Greyline Nominees Ltd,410000,GBP,Consultancy
+TX-1009,2025-06-03,IE-HTF-7781,Halcyon Trade Finance Ltd,AE-OTF-3310,Ostrava Trading FZE,1200000,GBP,Facility drawdown
+TX-1010,2025-07-21,GB-CVL-1188,Corvane Logistics Ltd,KY-BCP-1190,Bastion Capital Partners,900000,GBP,Management fee

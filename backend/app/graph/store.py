@@ -48,7 +48,9 @@ def make_graph(namespace: str | None = None, *, use_llm: bool = False, schema: d
         "instructions": EXTRACTION_INSTRUCTIONS,
     }
     if use_llm:
-        kwargs["llm"] = llm_config()
+        from app.services.selfgraph_llm import GroqJSONLLM
+
+        kwargs["llm"] = GroqJSONLLM(settings.extraction_model)
         # Preferences and decision traces are agent-memory features; financial documents don't need them.
         kwargs["llm_tasks"] = {"preferences": {"enabled": False}, "decisions": {"enabled": False}}
     return SelfGraph(**kwargs)

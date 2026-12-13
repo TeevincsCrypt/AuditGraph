@@ -12,7 +12,6 @@ from __future__ import annotations
 ENTITY_TYPES: list[dict] = [
     {
         "name": "Company",
-        "aliases": ["Organization", "Organisation", "Subsidiary", "Corporation", "Firm", "Entity"],
         "synonyms": ["company", "firm", "corporation", "subsidiary", "parent", "issuer", "group", "holding"],
         "properties": [
             {"name": "registration_number", "type": "string"},
@@ -21,16 +20,15 @@ ENTITY_TYPES: list[dict] = [
     },
     {
         "name": "Person",
-        "aliases": ["Individual", "Director", "Executive", "Officer", "BeneficialOwner", "Shareholder"],
         "synonyms": ["person", "individual", "director", "executive", "officer", "owner", "shareholder"],
     },
-    {"name": "FinancialInstitution", "aliases": ["Bank"], "synonyms": ["bank", "lender", "institution"]},
-    {"name": "BankAccount", "aliases": ["Account"], "synonyms": ["account", "bank account", "iban"]},
-    {"name": "Filing", "aliases": ["FinancialFiling", "Report", "AnnualReport", "Document"], "synonyms": ["filing", "report", "10-k", "annual report"]},
-    {"name": "RiskDisclosure", "aliases": ["Risk", "RiskFactor"], "synonyms": ["risk", "risk factor", "exposure"]},
-    {"name": "Jurisdiction", "aliases": ["Country", "Location"], "synonyms": ["jurisdiction", "country", "domicile"]},
+    {"name": "FinancialInstitution", "synonyms": ["bank", "lender", "institution"]},
+    {"name": "BankAccount", "synonyms": ["account", "bank account", "iban"]},
+    {"name": "Filing", "synonyms": ["filing", "report", "10-k", "annual report"]},
+    {"name": "RiskDisclosure", "synonyms": ["risk", "risk factor", "exposure"]},
+    {"name": "Jurisdiction", "synonyms": ["jurisdiction", "country", "domicile"]},
     {"name": "Address", "synonyms": ["address", "registered office"]},
-    {"name": "CorporateEvent", "aliases": ["Event", "Transaction"], "synonyms": ["event", "acquisition", "disposal", "merger"]},
+    {"name": "CorporateEvent", "synonyms": ["event", "acquisition", "disposal", "merger"]},
 ]
 
 RELATION_TYPES: list[dict] = [
@@ -41,9 +39,13 @@ RELATION_TYPES: list[dict] = [
      "from": {"types": ["Company"], "max_count": 1}, "to": {"types": ["Company"]}},
     {"type": "DIRECTOR_OF", "aliases": ["DIRECTS", "BOARD_MEMBER_OF", "SITS_ON_BOARD_OF"],
      "from": {"types": ["Person"]}, "to": {"types": ["Company"]}},
-    {"type": "OFFICER_OF", "aliases": ["EXECUTIVE_OF", "CEO_OF", "CFO_OF", "WORKS_AT", "EMPLOYED_BY"],
+    {"type": "OFFICER_OF", "aliases": ["EXECUTIVE_OF", "WORKS_AT", "EMPLOYED_BY", "MANAGING_PARTNER_OF"],
      "from": {"types": ["Person"]}, "to": {"types": ["Company"]},
      "properties": [{"name": "title", "type": "string"}]},
+    # Single-holder roles: a new holder supersedes the previous one (history kept for as_of reads).
+    {"type": "CHAIR_OF", "aliases": ["CHAIRS", "CHAIRMAN_OF", "CHAIRPERSON_OF"], "from": {"types": ["Person"]}, "to": {"types": ["Company"], "max_count": 1}},
+    {"type": "CEO_OF", "aliases": ["CHIEF_EXECUTIVE_OFFICER_OF"], "from": {"types": ["Person"]}, "to": {"types": ["Company"], "max_count": 1}},
+    {"type": "CFO_OF", "aliases": ["CHIEF_FINANCIAL_OFFICER_OF"], "from": {"types": ["Person"]}, "to": {"types": ["Company"], "max_count": 1}},
     {"type": "BENEFICIAL_OWNER_OF", "aliases": ["ULTIMATELY_OWNS", "CONTROLS"],
      "from": {"types": ["Person"]}, "to": {"types": ["Company"]}},
     {"type": "REGISTERED_IN", "aliases": ["INCORPORATED_IN", "DOMICILED_IN"],
@@ -79,7 +81,8 @@ EXTRACTION_INSTRUCTIONS: dict = {
     "relations": (
         "Extract only relationships the text states. Use OWNS for shareholdings (put the stake in the percentage "
         "property), SUBSIDIARY_OF from a subsidiary to its parent, DIRECTOR_OF for board seats, OFFICER_OF for "
-        "executive roles (title property), BENEFICIAL_OWNER_OF for ultimate/beneficial ownership, REGISTERED_IN for "
+        "executive roles (title property), CHAIR_OF / CEO_OF / CFO_OF for those specific roles (also add DIRECTOR_OF when the "
+        "person is a board member), BENEFICIAL_OWNER_OF for ultimate/beneficial ownership, REGISTERED_IN for "
         "the jurisdiction of incorporation, TRANSFERRED_TO for payments between accounts or parties (amount and "
         "currency properties), RELATED_PARTY_OF for disclosed related-party relationships, AUDITED_BY for auditors, "
         "LENDS_TO for loans or guarantees. When a filing says a relationship ended or changed, extract the new "
@@ -88,4 +91,6 @@ EXTRACTION_INSTRUCTIONS: dict = {
 }
 
 # Relation types an investigator can treat as "corporate control / connection" edges.
-CONTROL_TYPES = ["OWNS", "SUBSIDIARY_OF", "BENEFICIAL_OWNER_OF", "DIRECTOR_OF", "OFFICER_OF", "RELATED_PARTY_OF"]
+CONTROL_TYPES = ["OWNS", "SUBSIDIARY_OF", "BENEFICIAL_OWNER_OF", "DIRECTOR_OF", "OFFICER_OF", "CHAIR_OF", "CEO_OF",
+                 "CFO_OF", "RELATED_PARTY_OF"]
+PEOPLE_ROLE_TYPES = ["DIRECTOR_OF", "OFFICER_OF", "CHAIR_OF", "CEO_OF", "CFO_OF", "BENEFICIAL_OWNER_OF"]

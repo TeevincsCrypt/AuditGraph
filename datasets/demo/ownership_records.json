@@ -1,0 +1,16 @@
+{
+  "notice": "FICTIONAL DEMONSTRATION DATA - not real companies or people",
+  "records": [
+    {"owner": "Meridian Holdings PLC", "owner_type": "Company", "company": "Corvane Logistics Ltd", "percentage": 100, "effective_from": "2012-09-18", "effective_to": "2025-03-14", "source": "Companies registry extract"},
+    {"owner": "Bastion Capital Partners", "owner_type": "Company", "company": "Corvane Logistics Ltd", "percentage": 100, "effective_from": "2025-03-14", "effective_to": null, "source": "Companies registry extract"},
+    {"owner": "Meridian Holdings PLC", "owner_type": "Company", "company": "Meridian Treasury Services Ltd", "percentage": 100, "effective_from": "2015-01-12", "effective_to": null, "source": "Companies registry extract"},
+    {"owner": "Meridian Holdings PLC", "owner_type": "Company", "company": "Halden Mining SA", "percentage": 51, "effective_from": "2011-06-30", "effective_to": "2025-05-01", "source": "Luxembourg RBE extract"},
+    {"owner": "Meridian Holdings PLC", "owner_type": "Company", "company": "Halden Mining SA", "percentage": 75, "effective_from": "2025-05-01", "effective_to": null, "source": "Luxembourg RBE extract"},
+    {"owner": "Greyline Nominees Ltd", "owner_type": "Company", "company": "Meridian Holdings PLC", "percentage": 22, "effective_from": "2019-01-10", "effective_to": null, "source": "Shareholder register"},
+    {"owner": "Viktor Hale", "owner_type": "Person", "company": "Greyline Nominees Ltd", "percentage": 100, "beneficial": true, "effective_from": "2018-03-05", "effective_to": null, "source": "UBO register"},
+    {"owner": "Viktor Hale", "owner_type": "Person", "company": "Bastion Capital Partners", "percentage": 100, "beneficial": true, "effective_from": "2024-12-02", "effective_to": null, "source": "UBO register"},
+    {"owner": "Viktor Hale", "owner_type": "Person", "company": "Ostrava Trading FZE", "percentage": 100, "beneficial": true, "effective_from": "2019-11-21", "effective_to": null, "source": "UBO register"},
+    {"owner": "Northstar Ventures LLC", "owner_type": "Company", "company": "Halcyon Trade Finance Ltd", "percentage": 60, "effective_from": "2016-05-24", "effective_to": null, "source": "Central Bank of Ireland filing"},
+    {"owner": "Arden Pension Trust", "owner_type": "Company", "company": "Meridian Holdings PLC", "percentage": 11, "effective_from": "2017-07-01", "effective_to": null, "source": "Shareholder register"}
+  ]
+}
