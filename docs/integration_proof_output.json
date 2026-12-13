@@ -1,0 +1,113 @@
+{
+  "namespace": "proof-1797161129",
+  "store": "hydradb",
+  "uri": "bolt://127.0.0.1:7687",
+  "1_connection": "ok",
+  "2_tiers": {
+    "level": "balanced",
+    "max_tier": "max",
+    "extraction": "llm",
+    "resolution": "default",
+    "contradiction": "supersede",
+    "seeds": "synonyms",
+    "traversal": "bfs",
+    "rerank": "off"
+  },
+  "3_ingested_sources": [
+    "meridian-ar-2024",
+    "meridian-ar-2025"
+  ],
+  "4_entities": [
+    "company:bastion-capital-partners",
+    "company:corvane-logistics",
+    "company:halcyon-trade-finance",
+    "company:meridian",
+    "company:northstar-ventures",
+    "filing:meridian-holdings-plc-annual-report-2025",
+    "person:elena-marsh"
+  ],
+  "5_relations": [
+    "company:bastion-capital-partners -OWNS-> company:corvane-logistics",
+    "company:meridian -OWNS-> company:corvane-logistics",
+    "company:northstar-ventures -OWNS-> company:halcyon-trade-finance",
+    "person:elena-marsh -DIRECTOR_OF-> company:meridian",
+    "person:elena-marsh -DIRECTOR_OF-> company:northstar-ventures"
+  ],
+  "warnings": [
+    "extraction_partial_failure: dropped an extracted entity: name 'Sale of Corvane Logistics Ltd to Bastion Capital Partners' has more than 6 words",
+    "extraction_partial_failure: dropped an extracted entity: name 'Bastion Capital Partners 100% ownership of Corvane Logistics Ltd' has more than 6 words"
+  ],
+  "6_hydradb_raw_cypher": {
+    "entities": [
+      {
+        "n": 7
+      }
+    ],
+    "chunks": [
+      {
+        "n": 2
+      }
+    ]
+  },
+  "resolved_ids": [
+    "company:meridian",
+    "company:halcyon-trade-finance"
+  ],
+  "7_neighbors_of_meridian": [
+    "company:bastion-capital-partners",
+    "company:corvane-logistics",
+    "company:northstar-ventures",
+    "person:elena-marsh"
+  ],
+  "8_multi_hop_path": [
+    "person:elena-marsh -DIRECTOR_OF-> company:meridian",
+    "person:elena-marsh -DIRECTOR_OF-> company:northstar-ventures",
+    "company:northstar-ventures -OWNS-> company:halcyon-trade-finance"
+  ],
+  "9_evidence": [
+    {
+      "n": 1,
+      "kind": "passage",
+      "text": "MERIDIAN HOLDINGS PLC \u2014 ANNUAL REPORT 2025 (FICTIONAL DEMO DATA)\nDuring 2025 Meridian Holdings PLC sold Corvane Logistics Ltd to Bastion Capital Partners. Basti"
+    },
+    {
+      "n": 2,
+      "kind": "passage",
+      "text": "MERIDIAN HOLDINGS PLC \u2014 ANNUAL REPORT 2024 (FICTIONAL DEMO DATA)\nMeridian Holdings PLC owns 100% of Corvane Logistics Ltd. Elena Marsh is a director of Meridian"
+    },
+    {
+      "n": 3,
+      "kind": "relation",
+      "text": "Bastion Capital Partners -[OWNS]-> Corvane Logistics Ltd"
+    },
+    {
+      "n": 4,
+      "kind": "relation",
+      "text": "Meridian Holdings PLC -[OWNS]-> Corvane Logistics Ltd"
+    },
+    {
+      "n": 5,
+      "kind": "relation",
+      "text": "Elena Marsh -[DIRECTOR_OF]-> Meridian Holdings PLC"
+    },
+    {
+      "n": 6,
+      "kind": "relation",
+      "text": "Elena Marsh -[DIRECTOR_OF]-> Northstar Ventures LLC"
+    }
+  ],
+  "9_first_hop_evidence": [
+    {
+      "source_id": "meridian-ar-2024",
+      "chunk_id": "sv:3f3c6c4c8abf0bb28ac0d1e5:chunk:0",
+      "quote": ""
+    }
+  ],
+  "10_as_of_2025-01-01_relations": [
+    "company:meridian -OWNS-> company:corvane-logistics"
+  ],
+  "10_current_relations": [
+    "company:bastion-capital-partners -OWNS-> company:corvane-logistics",
+    "company:meridian -OWNS-> company:corvane-logistics"
+  ]
+}

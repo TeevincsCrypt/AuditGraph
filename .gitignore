@@ -1,0 +1,17 @@
+.hydradb/
+**/.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+node_modules/
+.next/
+frontend/out/
+backend/data/
+benchmarks/data/raw/
+benchmarks/data/cache/
+benchmarks/data/pdfs/
+.pytest_cache/
+*.log
+.DS_Store
+.vercel
