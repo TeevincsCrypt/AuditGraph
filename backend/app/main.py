@@ -22,6 +22,7 @@ from app.graph.store import make_graph
 from app.ingestion import parsers
 from app.ingestion.pipeline import latest_date, run_ingestion
 from app.investigation.investigator import investigate
+from app.services.groq_client import LLMUnavailable
 from app.reports.pdf import build_report
 
 GRAPHS: dict[str, object] = {}
@@ -65,6 +66,11 @@ def rate_limit(request: Request, per_minute: int = 20) -> None:
 def require_key(x_api_key: str | None = Header(default=None)) -> None:
     if settings.api_key and x_api_key != settings.api_key:
         raise HTTPException(401, "A valid X-API-Key header is required for this action.")
+
+
+@app.exception_handler(LLMUnavailable)
+async def llm_unavailable(request: Request, exc: LLMUnavailable):
+    return JSONResponse(status_code=503, content={"error": "LLMUnavailable", "detail": str(exc)})
 
 
 @app.exception_handler(Exception)
@@ -359,7 +365,11 @@ async def overview_report():
 @app.get("/api/benchmark")
 async def benchmark():
     latest = BENCH_RESULTS / "latest.json"
+    retr = BENCH_RESULTS / "retrieval_latest.json"
+    retrieval = json.loads(retr.read_text()) if retr.exists() else None
     if not latest.exists():
+        if retrieval:
+            return {"available": True, "metrics": None, "retrieval": retrieval, "examples": [], "results_md": ""}
         return {"available": False, "message": "No benchmark run yet. Run `make eval`."}
     m = json.loads(latest.read_text())
     raw = ROOT / "benchmarks" / "outputs" / m["run_id"] / "raw_outputs.jsonl"
@@ -376,5 +386,5 @@ async def benchmark():
                                  "vector": {"answer": v["answer"][-600:], "correct": v["correct"], "docs": sorted({x["doc"] for x in v["retrieved"]})},
                                  "graph": {"answer": g["answer"][-600:], "correct": g["correct"], "docs": sorted({x["doc"] for x in g["retrieved"]}),
                                            "trace": g.get("retrieval_trace")}})
-    return {"available": True, "metrics": m, "results_md": (BENCH_RESULTS / "results.md").read_text() if (BENCH_RESULTS / "results.md").exists() else "",
+    return {"available": True, "metrics": m, "retrieval": retrieval, "results_md": (BENCH_RESULTS / "results.md").read_text() if (BENCH_RESULTS / "results.md").exists() else "",
             "examples": examples}

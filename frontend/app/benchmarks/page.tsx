@@ -7,7 +7,7 @@ import { useApi } from "@/lib/hooks";
 import { titleCase } from "@/lib/utils";
 
 type Sys = Record<string, any>;
-type Bench = { available: boolean; message?: string; metrics?: any; results_md?: string;
+type Bench = { available: boolean; message?: string; metrics?: any; retrieval?: any; results_md?: string;
   examples?: { id: string; question: string; gold: string; gold_doc: string; vector: any; graph: any }[] };
 
 const pct = (v: number | null | undefined) => (v == null ? "–" : `${(v * 100).toFixed(1)}%`);
@@ -21,7 +21,8 @@ export default function Benchmarks() {
       {b.loading && <Loading />}
       {b.error && <ErrorBox error={b.error} onRetry={b.reload} />}
       {b.data && !b.data.available && <Empty>{b.data.message}</Empty>}
-      {b.data?.available && <Results b={b.data} />}
+      {b.data?.available && b.data.metrics && <Results b={b.data} />}
+      {b.data?.available && b.data.retrieval && <div className="mt-4"><Retrieval r={b.data.retrieval} /></div>}
     </div>
   );
 }
@@ -36,9 +37,9 @@ function Results({ b }: { b: Bench }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
-        <Badge tone="accent">run {m.run_id}</Badge><Badge>n = {m.n_questions}{m.subset ? ` (${m.subset})` : ""}</Badge>
+        <Badge tone="accent">run {m.run_id}</Badge><Badge>n = {m.n_questions}{m.subset ? " (stratified subset)" : ""}</Badge>
         <Badge>answer LLM: {m.config?.answer_llm?.model}</Badge><Badge>judge: {m.config?.judge_llm?.model}</Badge>
-        <Badge>embedder: {m.config?.embedding?.model}</Badge><Badge>top-k {m.config?.retrieval?.top_k ?? m.config?.top_k}</Badge>
+        <Badge>embedder: {m.config?.embedding_model}</Badge><Badge>top-k {m.config?.top_k}</Badge>
       </div>
       <Legend2 />
       <div className="grid gap-4 xl:grid-cols-3">
@@ -111,6 +112,30 @@ function Results({ b }: { b: Bench }) {
         )}
       </Card>
     </div>
+  );
+}
+
+function Retrieval({ r }: { r: any }) {
+  const v = r.systems?.vector_rag, g = r.systems?.graph_rag;
+  if (!v || !g) return null;
+  const types = Array.from(new Set([...Object.keys(v.page_recall_by_type || {}), ...Object.keys(g.page_recall_by_type || {})]));
+  return (
+    <Card title="Retrieval-only evaluation (all questions, zero LLM tokens)"
+      subtitle={`n = ${r.n_questions} · top-k ${r.top_k}${r.embedding_model ? ` · ${r.embedding_model}` : ""} · generated ${r.generated_at ?? "–"} · rerun with make eval-retrieval`}>
+      <Legend2 />
+      <CompareBars format={(x) => `${x.toFixed(1)}%`} height={240} data={[
+        { label: "Correct filing hit@k", vector: r1(v.doc_hit_rate), graph: r1(g.doc_hit_rate) },
+        { label: "Filing precision@k", vector: r1(v.doc_precision_at_k), graph: r1(g.doc_precision_at_k) },
+        { label: "Evidence-page recall@k", vector: r1(v.evidence_page_recall_at_k), graph: r1(g.evidence_page_recall_at_k) },
+        { label: "Any gold page retrieved", vector: r1(v.any_gold_page_rate), graph: r1(g.any_gold_page_rate) },
+      ]} />
+      <Table head={["Evidence-page recall@k by question type", "Vector RAG", "Graph RAG (AuditGraph)"]}>
+        {types.map((t) => <tr key={t}><td className="px-2 py-1.5 text-ink-2">{titleCase(t)}</td><td className="px-2 py-1.5 tabular">{pct(v.page_recall_by_type?.[t])}</td><td className="px-2 py-1.5 tabular">{pct(g.page_recall_by_type?.[t])}</td></tr>)}
+        <tr><td className="px-2 py-1.5 text-ink-2">Mean retrieval time</td><td className="px-2 py-1.5 tabular">{v.retrieval_seconds_mean?.toFixed(3)}s</td><td className="px-2 py-1.5 tabular">{g.retrieval_seconds_mean?.toFixed(3)}s</td></tr>
+        <tr><td className="px-2 py-1.5 text-ink-2">Fell back to vector path (no company linked)</td><td className="px-2 py-1.5 tabular">–</td><td className="px-2 py-1.5 tabular">{g.fallbacks}</td></tr>
+      </Table>
+      <p className="mt-2 text-xs text-ink-3">Retrieval quality only: answer accuracy, cost and latency come from the LLM run above when one exists.</p>
+    </Card>
   );
 }
 

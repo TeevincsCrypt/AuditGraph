@@ -46,7 +46,7 @@ class Settings:
     # Answer / investigator model and extraction model (Groq-hosted).
     llm_model: str = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
     extraction_model: str = os.getenv("EXTRACTION_MODEL", "openai/gpt-oss-120b")
-    groq_api_key: str = field(default=os.getenv("GROQ_API_KEY", "proxy-injected"), repr=False)
+    groq_api_key: str = field(default=os.getenv("GROQ_API_KEY", ""), repr=False)
     groq_base_url: str = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "15"))
     api_key: str | None = field(default=os.getenv("AUDITGRAPH_API_KEY") or None, repr=False)  # optional key for write endpoints

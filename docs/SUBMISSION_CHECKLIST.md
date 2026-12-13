@@ -16,7 +16,9 @@ them on HydraDB's official channel.
 - ✅ Same text, chunker, embedder, k, prompt, answer LLM and judge for both systems
 - ✅ HydraDB chunk text verified byte-identical to the baseline chunks (1000/1000 sampled)
 - ✅ `make eval` runs the whole pipeline; no hand-entered numbers
-- 🟡 Pilot run (30 questions, stratified, seed 13)
+- ✅ Retrieval-only eval on all 150 questions, zero LLM tokens (`make eval-retrieval`): evidence-page recall@5
+  26.3% (vector) vs 65.0% (graph); 3 graph fallbacks
+- 🟡 Pilot LLM run (30 questions, stratified, seed 13) on the current retriever: running
 - ⬜ Full 150-question run → `BENCHMARK_RESULTS.md` (may need a paid Groq tier; see the blockers below)
 - ⬜ Accuracy, cost per question and latency per question reported from that run
 
@@ -27,10 +29,16 @@ them on HydraDB's official channel.
 - ✅ Demo dataset is fictional, labelled in every file and in the UI, and kept in a separate namespace
 - ✅ Unit tests (parsers, pipeline mapping, risk rules, scoring) and live HydraDB integration tests passing
 - 🟡 Investigator retest after the demo reload
-- ⬜ Browser end-to-end test script for the main flows
+- ✅ Browser end-to-end smoke test (`make e2e`): every page renders with no uncaught errors or API 5xx, the graph
+  draws HydraDB nodes, the PDF report downloads (23/23 passing locally; `E2E_LLM=1` adds an investigator question). It
+  caught and we fixed a real Overview crash
 
 ## Deployment
-- 🟡 `deploy/Dockerfile` (HydraDB + API in one container); local image build and run in progress
+- ✅ Container image (HydraDB + API in one container) built and run locally: HydraDB starts inside it, `/api/health`
+  reports it connected, `X-API-Key` is enforced (401 without, 200 with), and all 8 demo files ingest through SelfGraph
+  + Groq into the container's HydraDB (risk summary identical to the local run: 5 high / 12 medium / 11 low).
+  Tested with a sandbox build variant that adds the sandbox's TLS CA; `deploy/Dockerfile` itself still needs a build on
+  the real host
 - ⛔ Public backend host: needs a persistent container host (Render / Railway / Fly.io / a VM) with an account from the
   user. Vercel and Netlify functions cannot run HydraDB.
 - ⬜ Frontend on Vercel with `NEXT_PUBLIC_API_URL` pointing at the backend; then test from a fresh browser
@@ -38,9 +46,10 @@ them on HydraDB's official channel.
 
 ## Go-to-market (50%)
 - ✅ `docs/GO_TO_MARKET.md` (segments, positioning, proposed pricing, validation plan; no invented traction)
-- ⬜ Short pitch (`docs/PITCH.md`)
-- ⬜ X article draft (`docs/X_ARTICLE_DRAFT.md`). **Do not publish without the user's approval.**
-- ⬜ Demo video (captions; Nigerian/African male voiceover; length per the organizer's rules, to be confirmed)
+- 🟡 Short pitch (`docs/PITCH.md`): written; LLM accuracy slot filled after the full run
+- 🟡 X article draft (`docs/X_ARTICLE_DRAFT.md`): written. **Do not publish without the user's approval.**
+- 🟡 Demo video script with captions (`docs/DEMO_VIDEO_SCRIPT.md`). ⛔ Recording and the Nigerian/African male
+  voiceover need a person or a chosen TTS voice; length per the organizer's rules, to be confirmed
 
 ## Optional
 - ⬜ SelfGraph OSS contribution, only if reproducible on a minimal case (candidate: type-alias vs entity-alias prompt

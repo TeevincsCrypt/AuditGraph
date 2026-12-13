@@ -42,7 +42,7 @@ export function CompareBars({ data, unit = "", height = 220, format }: { data: {
       <BarChart data={data} margin={{ left: 0, right: 8, top: 18, bottom: 0 }} barGap={2} barCategoryGap="28%">
         <CartesianGrid vertical={false} stroke="#303030" />
         <XAxis dataKey="label" {...AXIS} tickLine={false} />
-        <YAxis {...AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => f(v)} />
+        <YAxis {...AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => f(v)} />
         <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
         <Bar dataKey="vector" name="Vector RAG" fill="#338ced" radius={[4, 4, 0, 0]} maxBarSize={34} isAnimationActive={false}>
           <LabelList dataKey="vector" position="top" fill="#e6e8eb" fontSize={11} formatter={(v: any) => f(v)} />

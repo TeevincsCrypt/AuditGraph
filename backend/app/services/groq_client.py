@@ -59,18 +59,26 @@ class _Limiter:
                 return
 
 
+class LLMUnavailable(RuntimeError):
+    """The server has no LLM key configured."""
+
+
 class GroqClient:
     def __init__(self, timeout: float = 120.0) -> None:
         self.http = httpx.AsyncClient(timeout=timeout)
         self.limiters: dict[str, _Limiter] = {}
-        self.api_key = os.getenv("GROQ_API_KEY", "proxy-injected")  # the network proxy injects the real key
+        from app.core.config import settings
+        self.api_key = settings.groq_api_key
 
     def _limiter(self, model: str) -> _Limiter:
         return self.limiters.setdefault(model, _Limiter(TPM_LIMIT))
 
     async def chat(self, model: str, system: str, user: str, *, temperature: float = 0, max_tokens: int = 1000,
                    reasoning_effort: str | None = None, json_mode: bool = False) -> LLMResult:
-        est = int((len(system) + len(user)) / 3.2) + max_tokens
+        if not self.api_key:
+            raise LLMUnavailable("GROQ_API_KEY is not set on the server; AI features are unavailable.")
+        # Reserve a realistic completion budget, not the full max_tokens: real usage replaces the estimate afterwards.
+        est = int((len(system) + len(user)) / 3.2) + min(max_tokens, 600)
         limiter = self._limiter(model)
         queue = await limiter.acquire(est)
         body: dict = {"model": model, "temperature": temperature, "max_completion_tokens": max_tokens,

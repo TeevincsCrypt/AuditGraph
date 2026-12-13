@@ -42,7 +42,8 @@ async def run() -> dict:
                              "doc_precision": sum(c["doc_name"] == q["doc_name"] for c in r.chunks) / max(1, len(r.chunks)),
                              "page_recall": len(gp & pages) / max(1, len(gp)), "seconds": r.seconds,
                              "fallback": bool(r.trace.get("fallback")), "trace": r.trace})
-    out: dict = {"n_questions": len(questions), "top_k": cfg["top_k"], "systems": {}}
+    out: dict = {"n_questions": len(questions), "top_k": cfg["top_k"], "embedding_model": cfg["embedding_model"],
+                 "llm_tokens": 0, "systems": {}}
     for name in ("vector_rag", "graph_rag"):
         rs = [r for r in rows if r["system"] == name]
         by_type = defaultdict(list)
@@ -61,6 +62,8 @@ async def run() -> dict:
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "retrieval_latest.json").write_text(json.dumps(out, indent=2))
     (RESULTS / "retrieval_rows.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    from fbench.run_eval import write_root_results
+    write_root_results()
     print(json.dumps(out, indent=2))
     return out
 

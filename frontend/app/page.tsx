@@ -18,7 +18,7 @@ type Stats = {
 export default function Overview() {
   const stats = useApi<Stats>("/api/stats");
   const risk = useApi<{ indicators: Indicator[]; disclaimer: string }>("/api/risk");
-  const bench = useApi<{ available: boolean; metrics?: any }>("/api/benchmark");
+  const bench = useApi<{ available: boolean; metrics?: any; retrieval?: any }>("/api/benchmark");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const s = stats.data;
@@ -67,7 +67,7 @@ export default function Overview() {
             <Card title="Benchmark" subtitle="FinanceBench · Graph RAG vs Vector RAG" action={<Link href="/benchmarks" className="text-xs text-accent hover:underline">Details</Link>}>
               {bench.loading && <Loading />}
               {bench.data && !bench.data.available && <Empty>No benchmark run recorded yet. Run <code className="text-accent">make eval</code>.</Empty>}
-              {bench.data?.available && <BenchSummary m={bench.data.metrics} />}
+              {bench.data?.available && <BenchSummary m={bench.data.metrics} r={bench.data.retrieval} />}
             </Card>
           </div>
           <div id="risks" className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -123,18 +123,22 @@ export default function Overview() {
   );
 }
 
-function BenchSummary({ m }: { m: any }) {
-  const sys = m.systems || {};
-  const v = sys.vector_rag, g = sys.graph_rag;
-  if (!v || !g) return <Empty>Incomplete run.</Empty>;
-  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+function BenchSummary({ m, r }: { m: any; r: any }) {
+  const pct = (x: number | null | undefined) => (x == null ? "–" : `${(x * 100).toFixed(1)}%`);
+  const rv = r?.systems?.vector_rag, rg = r?.systems?.graph_rag;
+  const retrieval = rv && rg ? (
+    <div className="text-xs text-ink-2">Gold evidence-page recall@{r.top_k} on all {r.n_questions} questions (no LLM): Vector RAG <b className="text-ink">{pct(rv.evidence_page_recall_at_k)}</b> · Graph RAG <b className="text-accent">{pct(rg.evidence_page_recall_at_k)}</b></div>
+  ) : null;
+  const v = m?.systems?.vector_rag, g = m?.systems?.graph_rag;
+  if (!v || !g) return retrieval ? <div className="space-y-2 text-sm">{retrieval}<div className="text-xs text-ink-3">Answer accuracy appears here after <code className="text-accent">make eval</code>.</div></div> : <Empty>Incomplete run.</Empty>;
   return (
     <div className="space-y-3 text-sm">
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-md border border-line p-2"><div className="text-xs text-ink-2">Vector RAG accuracy</div><div className="text-xl font-semibold">{pct(v.accuracy)}</div></div>
         <div className="rounded-md border border-accent/40 p-2"><div className="text-xs text-ink-2">Graph RAG accuracy</div><div className="text-xl font-semibold text-accent">{pct(g.accuracy)}</div></div>
       </div>
-      <div className="text-xs text-ink-2">n = {m.n_questions} questions · same LLM ({m.config?.answer_llm?.model}) · same documents · run {m.run_id}</div>
+      <div className="text-xs text-ink-2">n = {m.n_questions} questions{m.subset ? " (stratified subset)" : ""} · same LLM ({m.config?.answer_llm?.model}) · same documents · run {m.run_id}</div>
+      {retrieval}
     </div>
   );
 }
