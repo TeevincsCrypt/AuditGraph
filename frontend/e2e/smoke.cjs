@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node CommonJS script, run outside Next */
 // Browser end-to-end smoke test against a running stack (API + web + HydraDB with the demo loaded).
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:8000 node e2e/smoke.cjs
+//   Behind a proxy, also set NODE_USE_ENV_PROXY=1 so Node's fetch uses HTTPS_PROXY.
 //   E2E_LLM=1 also asks the AI Investigator one question (uses Groq tokens).
 // Needs the `playwright` package (a local install, or a global one on NODE_PATH) and a Chromium it can find.
 const { chromium } = require("playwright");
@@ -11,7 +12,14 @@ const API = process.env.API_URL || "http://localhost:8000";
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 
-const browser = await chromium.launch();
+// Behind an HTTPS proxy (CI, sandboxes) route the browser through it too.
+const proxyUrl = process.env.HTTPS_PROXY || process.env.https_proxy;
+let proxy;
+if (proxyUrl) {
+  const u = new URL(proxyUrl);
+  proxy = { server: `${u.protocol}//${u.host}`, username: decodeURIComponent(u.username) || undefined, password: decodeURIComponent(u.password) || undefined };
+}
+const browser = await chromium.launch(proxy ? { proxy } : {});
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const consoleErrors = [];
 const serverErrors = [];

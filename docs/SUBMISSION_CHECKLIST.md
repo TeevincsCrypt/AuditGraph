@@ -41,10 +41,12 @@ them on HydraDB's official channel.
   + Groq into the container's HydraDB (risk summary identical to the local run: 5 high / 12 medium / 11 low).
   Tested with a sandbox build variant that adds the sandbox's TLS CA; `deploy/Dockerfile` itself still needs a build on
   the real host
-- ⛔ Public backend host: needs a persistent container host (Render / Railway / Fly.io / a VM) with an account from the
-  user. Vercel and Netlify functions cannot run HydraDB.
-- ⬜ Frontend on Vercel with `NEXT_PUBLIC_API_URL` pointing at the backend; then test from a fresh browser
-- ⬜ Set `AUDITGRAPH_API_KEY` on the public backend so uploads and resets need a key
+- ✅ Public backend on Railway: https://auditgraph-api-production.up.railway.app (HydraDB built from source at the
+  tested commit, persistent volume, admin key set)
+- ✅ Frontend on Vercel: https://auditgraph.vercel.app; `make e2e` against both public URLs passed 23/23
+- ⛔ `GROQ_API_KEY` on Railway: only the user can add it. Until then the live demo holds the four structured files
+  (registry, ownership, officers, transactions); the narrative filings and the investigator need the key
+- ✅ `AUDITGRAPH_API_KEY` set on the public backend (writes without it return 401)
 
 ## Go-to-market (50%)
 - ✅ `docs/GO_TO_MARKET.md` (segments, positioning, proposed pricing, validation plan; no invented traction)

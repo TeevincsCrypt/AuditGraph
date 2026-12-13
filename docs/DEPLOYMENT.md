@@ -1,5 +1,9 @@
 # Deployment
 
+**Live:** frontend https://auditgraph.vercel.app · API https://auditgraph-api-production.up.railway.app/api/health
+(Railway project `auditgraph`, service `auditgraph-api`, volume `auditgraph-data` on `/data`; Vercel project
+`auditgraph`).
+
 ```
 Browser ──► Next.js frontend (Vercel) ──HTTPS──► FastAPI + HydraDB (one container, persistent volume /data)
                                                    └─► Groq API (server-side key)
@@ -17,7 +21,7 @@ Railway, Fly.io or any VM with Docker. Vercel and Netlify functions cannot run i
 | Data survives a container restart (volume on `/data`) | ✅ locally (50 entities, 8 jobs kept) |
 | Memory with the demo loaded | ~131 MiB (idle, after graph, risk and PDF requests) |
 | `deploy/Dockerfile` builds HydraDB from source at the tested commit `0deffbc` | Required: the published `ghcr.io/hydra-db/hydradb:0.5.0` predates hydra-db/hydradb#391 ("writes work after a restart" on the local store), which a single-container deployment with a volume depends on |
-| Public backend URL, Vercel frontend, test from a fresh browser | ⬜ needs the host accounts |
+| Public deployment: Railway backend (HydraDB built from source, health check on `/api/health`) and Vercel frontend | ✅ 2026-12-13: `make e2e` against the public URLs passed 23/23 (every page, graph drawn from the live HydraDB, PDF); 401 on writes without the key; CORS allows the Vercel origin |
 
 ## 1. Backend container
 Environment variables (set as secrets on the host, never in the repo):
