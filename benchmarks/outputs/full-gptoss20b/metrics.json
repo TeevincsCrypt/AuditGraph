@@ -1,0 +1,155 @@
+{
+  "systems": {
+    "vector_rag": {
+      "n": 34,
+      "judged": 34,
+      "errors": 0,
+      "accuracy": 0.0882,
+      "correct": 3,
+      "numeric_questions": 12,
+      "numeric_exact_accuracy": 0.1667,
+      "doc_hit_rate": 0.8235,
+      "doc_precision_at_k": 0.4,
+      "evidence_page_recall_at_k": 0.1324,
+      "latency_mean_s": 0.7531,
+      "latency_p50_s": 0.752,
+      "latency_p95_s": 0.981,
+      "retrieval_latency_mean_s": 0.0266,
+      "llm_latency_mean_s": 0.7264,
+      "cost_per_question_usd": 0.0002,
+      "judge_cost_per_question_usd": 0.0001,
+      "rate_limit_queue_seconds_total": 3516.2,
+      "graph_fallbacks": 0,
+      "prompt_tokens_mean": 2885.8529,
+      "completion_tokens_mean": 76.7941,
+      "by_question_type": {
+        "domain-relevant": {
+          "n": 12,
+          "accuracy": 0.0833
+        },
+        "metrics-generated": {
+          "n": 12,
+          "accuracy": 0.1667
+        },
+        "novel-generated": {
+          "n": 10,
+          "accuracy": 0.0
+        }
+      }
+    },
+    "graph_rag": {
+      "n": 34,
+      "judged": 34,
+      "errors": 0,
+      "accuracy": 0.4118,
+      "correct": 14,
+      "numeric_questions": 12,
+      "numeric_exact_accuracy": 0.8333,
+      "doc_hit_rate": 0.9706,
+      "doc_precision_at_k": 0.9706,
+      "evidence_page_recall_at_k": 0.6176,
+      "latency_mean_s": 0.908,
+      "latency_p50_s": 0.869,
+      "latency_p95_s": 1.286,
+      "retrieval_latency_mean_s": 0.0991,
+      "llm_latency_mean_s": 0.8087,
+      "cost_per_question_usd": 0.0003,
+      "judge_cost_per_question_usd": 0.0001,
+      "rate_limit_queue_seconds_total": 3688.9,
+      "graph_fallbacks": 0,
+      "prompt_tokens_mean": 2904.0294,
+      "completion_tokens_mean": 193.5588,
+      "by_question_type": {
+        "domain-relevant": {
+          "n": 12,
+          "accuracy": 0.25
+        },
+        "metrics-generated": {
+          "n": 12,
+          "accuracy": 0.75
+        },
+        "novel-generated": {
+          "n": 10,
+          "accuracy": 0.2
+        }
+      }
+    }
+  },
+  "paired": {
+    "n": 34,
+    "graph_only_correct": 11,
+    "vector_only_correct": 0,
+    "both_correct": 3,
+    "both_wrong": 20,
+    "mcnemar_exact_p": 0.00098
+  },
+  "run_id": "full-gptoss20b",
+  "n_questions": 34,
+  "n_planned": 150,
+  "partial": true,
+  "subset": true,
+  "prepare_manifest": {
+    "key": "d1301b10d36d6dff",
+    "docs": 84,
+    "chunks": 21768,
+    "dim": 384,
+    "embedding_seconds": 2361.8,
+    "prepared_at": "2026-12-13T12:16:08Z"
+  },
+  "graph_manifest": {
+    "key": "989c5e655863ed19",
+    "namespace": "financebench",
+    "hydradb_chunk_nodes": 21768,
+    "expected_chunks": 21768,
+    "hydradb_entity_nodes": 450,
+    "chunk_text_identity_check": {
+      "sampled": 1000,
+      "identical": 1000
+    },
+    "build_seconds": 125.0
+  },
+  "config": {
+    "dataset": "PatronusAI/financebench",
+    "dataset_file": "financebench_open_source.jsonl",
+    "dataset_url": "https://huggingface.co/datasets/PatronusAI/financebench/resolve/main/financebench_merged.jsonl",
+    "documents_repo": "https://github.com/patronus-ai/financebench",
+    "split": "open_source (all 150 publicly released evaluation cases)",
+    "chunking": {
+      "implementation": "selfgraph.extraction.chunking.chunk_text",
+      "max_tokens": 512,
+      "overlap_tokens": 64
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "top_k": 5,
+    "answer_llm": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0,
+      "reasoning_effort": "low",
+      "max_completion_tokens": 1200
+    },
+    "answer_llm_note": "Same model for both systems. Switched from openai/gpt-oss-120b to openai/gpt-oss-20b on 2026-12-13 because the free Groq tier caps gpt-oss-120b at 200K tokens/day and the full run needs ~910K answer tokens; the earlier 120b pilot (outputs/pilot30b) is kept but not mixed with 20b results.",
+    "judge_llm": {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "temperature": 0,
+      "max_completion_tokens": 300
+    },
+    "graph_namespace": "financebench",
+    "pricing_usd_per_million_tokens": {
+      "openai/gpt-oss-120b": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "openai/gpt-oss-20b": {
+        "input": 0.075,
+        "output": 0.3
+      },
+      "qwen/qwen3.8-27b": {
+        "input": 0.29,
+        "output": 0.59
+      }
+    },
+    "pricing_note": "Groq on-demand list prices used to compute cost per question; check https://groq.com/pricing before quoting. Local embedding and HydraDB costs are reported as compute time, not dollars."
+  }
+}
