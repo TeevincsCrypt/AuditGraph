@@ -122,6 +122,11 @@ def list_jobs(investigation_id: str | None = None) -> list[dict]:
     return [_job(r) for r in _exec("SELECT * FROM jobs ORDER BY created_at DESC")]
 
 
+def clear_jobs() -> None:
+    """Forget ingestion history (used when the demo namespace is dropped, so old jobs no longer describe the graph)."""
+    _exec("DELETE FROM jobs")
+
+
 def set_job_stage(jid: str, stage: str, detail: str | None = None) -> None:
     job = get_job(jid)
     if not job:

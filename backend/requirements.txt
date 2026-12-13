@@ -1,0 +1,17 @@
+# AuditGraph backend + benchmark. SelfGraph is pinned to a commit: PyPI's 0.3.0 predates the API used here.
+selfgraph @ git+https://github.com/hydra-db/selfgraph@ab2c77bb3744c2db81813c357bb742f8fa9738db
+neo4j==6.4.1
+litellm==1.113.4
+instructor
+tiktoken==0.14.0
+pydantic==2.14.4
+fastapi==0.168.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+httpx==0.29.0
+pymupdf==2.2
+reportlab==5.1.3
+numpy==2.5.5
+fastembed==0.9.1
+onnxruntime==1.32.0
+pytest==9.2.0

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from selfgraph import SelfGraph
@@ -33,17 +34,35 @@ async def all_entities(graph: SelfGraph) -> dict[str, dict]:
     return out
 
 
+def point_in_time(as_of: str) -> tuple[datetime, datetime]:
+    """A one-second [from, to) window at the end of the given day: 'as of 2025-01-15' = what held at 23:59:59 that day.
+
+    SelfGraph's relations.list reads versions valid in a [valid_from, valid_to) range; it rejects an empty range."""
+    d = datetime.fromisoformat(as_of[:10]).replace(tzinfo=timezone.utc) if len(as_of) <= 10 else datetime.fromisoformat(as_of)
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    end = d + timedelta(days=1) if len(as_of) <= 10 else d + timedelta(seconds=1)
+    return end - timedelta(seconds=1), end
+
+
 async def all_relations(graph: SelfGraph, *, include_invalidated: bool = False, as_of: str | None = None) -> list[dict]:
     rels, cursor = [], None
     kw: dict[str, Any] = {"include_invalidated": include_invalidated, "limit": 500}
     if as_of:
-        kw.update(valid_from=as_of, valid_to=as_of)
+        kw["valid_from"], kw["valid_to"] = point_in_time(as_of)
     while True:
         page = await graph.relations.list(cursor=cursor, **kw)
         rels += [rel_dict(r) for r in page.items]
         cursor = page.next_cursor
         if not cursor:
-            return rels
+            break
+    if as_of:  # a version boundary inside the window could yield two versions of one relation: keep the later one
+        best: dict[str, dict] = {}
+        for r in rels:
+            if r["id"] not in best or (str(r["event_time"] or ""), r["revision"] or 0) > (str(best[r["id"]]["event_time"] or ""), best[r["id"]]["revision"] or 0):
+                best[r["id"]] = r
+        rels = list(best.values())
+    return rels
 
 
 def is_active(rel: dict) -> bool:
@@ -154,17 +173,17 @@ async def timeline(graph: SelfGraph, entity_id: str | None = None) -> list[dict]
         versions = await graph.relations.versions(r["id"])
         for v in versions:
             d = rel_dict(v)
-            when = d["event_time"] or d["created_at"]
+            when = d["event_time"]  # None = the source gave no effective date (shown as undated, not as ingestion time)
             label = "ended" if (d["properties"] or {}).get("status") == "ended" else ("superseded" if d["invalidated_at"] else "asserted")
             events.append({**d, "when": when, "kind": label,
                            "from_name": ents.get(d["from"], {}).get("name", d["from"]),
                            "to_name": ents.get(d["to"], {}).get("name", d["to"])})
-            if d["invalidated_at"] and d["invalidated_at"] != when:
+            if d["invalidated_at"] and d["invalidated_at"] != (when or d["created_at"]):
                 events.append({**d, "when": d["invalidated_at"], "kind": "retired",
                                "from_name": ents.get(d["from"], {}).get("name", d["from"]),
                                "to_name": ents.get(d["to"], {}).get("name", d["to"])})
     seen, out = set(), []
-    for e in sorted(events, key=lambda x: str(x["when"] or "")):
+    for e in sorted(events, key=lambda x: (x["when"] is None, str(x["when"] or ""))):
         key = (e["id"], e["revision"], e["kind"])
         if key not in seen:
             seen.add(key)

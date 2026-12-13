@@ -179,7 +179,22 @@ def guess_event_time(text: str) -> str | None:
     m = re.search(r"(?:fiscal year|fy|year)\s*(20\d{2})|(20\d{2})\s*(?:annual|investor|member)", text[:600], re.I)
     if m:
         return f"{m.group(1) or m.group(2)}-12-31"
+    m = re.search(r"(?:statement|report|filing|disclosure)\s*[\u2014\u2013-]\s*(20\d{2})\b", text[:600], re.I)
+    if m:
+        return f"{m.group(1)}-12-31"
     return None
+
+
+def latest_date(kind: str, data: bytes) -> str:
+    """The most recent date a source speaks for: guessed period end for narrative text, max ISO date for registers.
+
+    SelfGraph lets a write override earlier versions from its own effective time onward, so sources are ingested in
+    order of this date to keep the latest-dated statement current."""
+    text = data.decode("utf-8", "ignore")
+    if kind in ("csv", "json"):
+        dates = re.findall(r"\b(?:19|20)\d{2}-\d{2}-\d{2}\b", text)
+        return max(dates) if dates else "0000"
+    return guess_event_time(text) or "0000"
 
 
 async def _ingest_text(graph, p: Parsed, source_id: str, job_id: str, event_time: str | None) -> dict:

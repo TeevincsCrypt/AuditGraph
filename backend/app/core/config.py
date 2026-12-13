@@ -40,16 +40,16 @@ def _read_token() -> str | None:
 class Settings:
     graph_store: str = os.getenv("AUDITGRAPH_STORE", "hydradb")  # hydradb (default) | sqlite (unit tests only)
     hydradb_uri: str = os.getenv("HYDRADB_URI", "bolt://127.0.0.1:7687")
-    hydradb_token: str | None = field(default_factory=_read_token)
+    hydradb_token: str | None = field(default_factory=_read_token, repr=False)
     namespace: str = os.getenv("AUDITGRAPH_NAMESPACE", "auditgraph-demo")
     llm_provider: str = os.getenv("LLM_PROVIDER", "groq")
     # Answer / investigator model and extraction model (Groq-hosted).
     llm_model: str = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
     extraction_model: str = os.getenv("EXTRACTION_MODEL", "openai/gpt-oss-120b")
-    groq_api_key: str = os.getenv("GROQ_API_KEY", "proxy-injected")
+    groq_api_key: str = field(default=os.getenv("GROQ_API_KEY", "proxy-injected"), repr=False)
     groq_base_url: str = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "15"))
-    api_key: str | None = os.getenv("AUDITGRAPH_API_KEY")  # optional bearer key for write endpoints
+    api_key: str | None = field(default=os.getenv("AUDITGRAPH_API_KEY") or None, repr=False)  # optional key for write endpoints
     cors_origins: tuple[str, ...] = tuple(
         o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()
     )

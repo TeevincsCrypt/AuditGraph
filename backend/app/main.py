@@ -20,7 +20,7 @@ from app.core.config import ROOT, settings
 from app.graph import service
 from app.graph.store import make_graph
 from app.ingestion import parsers
-from app.ingestion.pipeline import run_ingestion
+from app.ingestion.pipeline import latest_date, run_ingestion
 from app.investigation.investigator import investigate
 from app.reports.pdf import build_report
 
@@ -209,27 +209,41 @@ async def job(job_id: str):
     return j
 
 
+DEMO_LOCK = asyncio.Lock()
+
+
+async def _run_demo(jobs: list[tuple[str, str, bytes, str]]) -> None:
+    async with DEMO_LOCK:
+        for jid, kind, data, fname in jobs:
+            await run_ingestion(jid, kind, data, fname, settings.namespace)
+
+
 @app.post("/api/demo/load", dependencies=[Depends(require_key)])
-async def load_demo(force: bool = False):
-    """Ingest the bundled FICTIONAL demo dataset through the normal pipeline (SelfGraph -> HydraDB)."""
+async def load_demo(background: BackgroundTasks, force: bool = False):
+    """Ingest the bundled FICTIONAL demo dataset through the normal pipeline (SelfGraph -> HydraDB).
+
+    Runs in the background; poll /api/jobs. Sources are ingested in order of the latest date they speak for (see
+    pipeline.latest_date), because SelfGraph lets a later write override earlier versions from its own effective time on."""
+    if DEMO_LOCK.locked():
+        raise HTTPException(409, "A demo load is already running.")
     g = await graph()
     if not force and (await service.stats(g))["entities"] > 0:
-        return {"status": "skipped", "reason": "graph already has data; pass force=true to re-ingest"}
+        return {"status": "skipped", "reason": "graph already has data; pass force=true to re-ingest", "jobs": []}
     if force:
         await g.drop_namespace()
-    created = []
-    # Narrative filings first (chronologically), then dated registers: SelfGraph lets a later write override earlier
-    # versions from its own effective time on, so registers with explicit effective dates are written last.
-    order = ["meridian_holdings_annual_report_2024.txt", "meridian_holdings_annual_report_2025.txt",
-             "northstar_ventures_annual_filing_2025.txt", "bastion_capital_partners_disclosure_2025.txt",
-             "company_registry.csv", "ownership_records.json", "officers_registry.csv", "transactions.csv"]
-    for fname in order:
-        data = (DEMO_DIR / fname).read_bytes()
-        kind = parsers.validate(fname, data)
+        state.clear_jobs()
+    files = []
+    for path in sorted(DEMO_DIR.iterdir()):
+        if path.suffix.lower() in (".txt", ".csv", ".json") and path.name != "README.md":
+            data = path.read_bytes()
+            kind = parsers.validate(path.name, data)
+            files.append((latest_date(kind, data), path.name, kind, data))
+    queued = []
+    for _, fname, kind, data in sorted(files):  # oldest-dated source first, latest-dated last
         j = state.create_job(fname, kind, len(data), None)
-        created.append(j["id"])
-        await run_ingestion(j["id"], kind, data, fname, settings.namespace)
-    return {"status": "loaded", "jobs": [state.get_job(j) for j in created]}
+        queued.append((j["id"], kind, data, fname))
+    background.add_task(_run_demo, queued)
+    return {"status": "queued", "jobs": [state.get_job(j[0]) for j in queued]}
 
 
 # Investigator ----------------------------------------------------------------------------------------------------
