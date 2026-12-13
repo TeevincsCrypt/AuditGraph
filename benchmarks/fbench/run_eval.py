@@ -80,7 +80,14 @@ async def run() -> dict:
     cfg = load_config()
     all_q = load_questions()
     limit = int(os.getenv("EVAL_LIMIT", "0") or 0)
-    questions = stratified(all_q, limit) if limit else all_q
+    if limit:
+        questions = stratified(all_q, limit)
+    else:
+        # Full run: the stratified 30-question sample goes first, so a run paused by a daily API cap has answered a
+        # representative prefix; the rest follow in dataset order.
+        first = stratified(all_q, 30)
+        ids = {q["financebench_id"] for q in first}
+        questions = first + [q for q in all_q if q["financebench_id"] not in ids]
     systems = [s.strip() for s in os.getenv("EVAL_SYSTEMS", "vector_rag,graph_rag").split(",") if s.strip()]
     run_id = os.getenv("EVAL_RUN_ID") or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     out_dir = OUTPUTS / run_id
@@ -114,10 +121,14 @@ async def run() -> dict:
         retrievers["graph_rag"] = g
         a, j = cfg["answer_llm"], cfg["judge_llm"]
 
+        paused = asyncio.Event()  # set when the provider's daily quota is exhausted
+
         async def one(q: dict, system: str) -> None:
-            if (q["financebench_id"], system) in done:
+            if (q["financebench_id"], system) in done or paused.is_set():
                 return
             async with sem:
+                if paused.is_set():
+                    return
                 ret = await retrievers[system].retrieve(q["question"])
                 user = f"CONTEXT EXCERPTS:\n{format_context(ret.chunks)}\n\nQUESTION: {q['question']}"
                 ans = await client.chat(a["model"], ANSWER_SYSTEM, user, temperature=a["temperature"],
@@ -128,6 +139,14 @@ async def run() -> dict:
                                              judge_prompt(q["question"], q["answer"], q.get("justification", ""), ans.text),
                                              temperature=j["temperature"], max_tokens=j["max_completion_tokens"])
                     verdict = parse_verdict(jres.text) if not jres.error else None
+                daily = next((e for e in (ans.error, jres.error if jres else None) if e and e.startswith("daily limit")), None)
+                if daily:
+                    # Not recorded as a failed answer: RESUME=1 asks this question again once the quota resets.
+                    if not paused.is_set():
+                        print(f"[eval] PAUSED: provider daily quota reached ({daily[:160]}). Continue later with "
+                              f"RESUME=1 EVAL_RUN_ID={run_id}", flush=True)
+                    paused.set()
+                    return
                 gp = gold_pages(q, docs)
                 ret_docs = [c["doc_name"] for c in ret.chunks]
                 ret_pages = {p for c in ret.chunks if c["doc_name"] == q["doc_name"] for p in c["pages"]}
@@ -163,8 +182,14 @@ async def run() -> dict:
         await asyncio.gather(*(one(q, s) for q in questions for s in systems))
     await client.close()
 
-    metrics = summarize(rows, systems, cfg, questions)
-    metrics.update({"run_id": run_id, "n_questions": len(questions), "subset": bool(limit),
+    # Publish only questions every system has answered, so the comparison stays paired.
+    answered = {qid for qid in {r["financebench_id"] for r in rows}
+                if all(any(r["financebench_id"] == qid and r["system"] == s for r in rows) for s in systems)}
+    complete = [q for q in questions if q["financebench_id"] in answered]
+    partial = len(complete) < len(questions)
+    metrics = summarize(rows, systems, cfg, complete)
+    metrics.update({"run_id": run_id, "n_questions": len(complete), "n_planned": len(questions),
+                    "partial": partial, "subset": bool(limit) or partial,
                     "prepare_manifest": prep_manifest, "graph_manifest": {k: v for k, v in graph_manifest.items() if k != "documents"},
                     "config": cfg})
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
@@ -274,7 +299,10 @@ def write_tables(m: dict, folder: Path) -> None:
         return str(v)
 
     lines = [f"# FinanceBench results — run `{m.get('run_id')}`", "",
-             f"Questions: **{m.get('n_questions')}**{' (stratified subset)' if m.get('subset') else ' (full open-source test set)'} · "
+             (f"Questions: **{m.get('n_questions')} of {m.get('n_planned')}** answered by both systems (**partial run**: "
+              f"paused by the API's daily quota; `RESUME=1 EVAL_RUN_ID={m.get('run_id')}` continues it; the first 30 form "
+              "a stratified sample) · " if m.get('partial') else
+              f"Questions: **{m.get('n_questions')}**{' (stratified subset)' if m.get('subset') else ' (full open-source test set)'} · ") +
              f"answer LLM `{m['config']['answer_llm']['model']}` (Groq) · judge `{m['config']['judge_llm']['model']}` · "
              f"top-k {m['config']['top_k']} · embeddings `{m['config']['embedding_model']}`", "",
              "| Metric | " + " | ".join(names.get(c, c) for c in cols) + " |", "|---|" + "---|" * len(cols)]
@@ -320,7 +348,9 @@ def write_root_results() -> None:
         parts += [(RESULTS / "results.md").read_text().strip(), "",
                   f"Raw per-question rows: `benchmarks/outputs/{m['run_id']}/raw_outputs.jsonl`. "
                   "Method: [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md).", ""]
-        if m.get("subset"):
+        if m.get("partial"):
+            parts += [f"> **Partial run:** {m['n_questions']} of {m['n_planned']} questions answered so far. Not the final result.", ""]
+        elif m.get("subset"):
             parts += ["> This is a **stratified subset** run, not the full 150-question test set.", ""]
     else:
         parts += ["# FinanceBench results", "", "No LLM run has been published yet. Run `make eval`.", ""]

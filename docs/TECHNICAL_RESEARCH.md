@@ -37,7 +37,8 @@ as one.
 
 ## 3. Groq (LLM provider)
 
-- Models used: `openai/gpt-oss-120b` for answers and extraction, `openai/gpt-oss-20b` for question interpretation in the investigator, and `qwen/qwen3.8-27b` as the benchmark judge. The judge comes from a different model family to reduce self-preference bias.
+- Models used: `openai/gpt-oss-120b` for app extraction and investigator answers, `openai/gpt-oss-20b` as the benchmark answer model (switched from 120b, see BENCHMARK_METHODOLOGY.md) and `openai/gpt-oss-20b` for question interpretation in the investigator, and `qwen/qwen3.8-27b` as the benchmark judge. The judge comes from a different model family to reduce self-preference bias.
+- Chat models on this Groq account: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` (from `/openai/v1/models`).
 - Free-tier limits seen: 8,000 tokens/minute and 1,000 requests/day per model, and (confirmed by a 429 on 2026-12-13) **200,000 tokens/day for `openai/gpt-oss-120b`**. Measured answer calls average ~3,030 tokens (2,896 prompt + 138 completion), so the full run's 300 answer calls need ~910K tokens: about 5 days on the free tier, or one sitting on Groq's paid Dev tier (~$0.16 of answer tokens at the list prices in the config). `GroqClient` has a per-model sliding-window limiter, records queueing time separately from latency, and `RESUME=1` continues a run.
 - Costs are computed from token counts × the published per-token prices in `benchmarks/configurations/financebench.json`. Verify prices at groq.com/pricing before quoting them.
 

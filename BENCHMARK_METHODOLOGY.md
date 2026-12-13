@@ -29,11 +29,21 @@ an analyst, and the one where structure should matter.
 | Embedder | `BAAI/bge-small-en-v1.5` (384-d, fastembed, normalized), query instruction prefix per the model card | ✅ |
 | Top-k passages given to the LLM | 5 | ✅ |
 | Context format | `[i] Source: <doc>, page N` + chunk text | ✅ |
-| Answer LLM | Groq `openai/gpt-oss-120b`, temperature 0, reasoning effort low, max 1,200 completion tokens | ✅ |
+| Answer LLM | Groq `openai/gpt-oss-20b`, temperature 0, reasoning effort low, max 1,200 completion tokens (see the model note below) | ✅ |
 | Answer prompt | `ANSWER_SYSTEM` in `fbench/run_eval.py` (one prompt, used by both) | ✅ |
 | Judge | Groq `qwen/qwen3.8-27b`, temperature 0. A different model family from the answerer, to limit self-preference. The same judge and prompt grade both systems. | ✅ |
 
 Both systems share the same LLM, so no deviation needs justifying (rule 7).
+
+**Model note.** Both systems always use the same answer model. The run was first piloted with `openai/gpt-oss-120b`,
+then switched to the smaller `openai/gpt-oss-20b` because Groq's free tier caps 120b at 200K tokens/day and the full
+run needs ~910K answer tokens. The 120b pilot rows are kept in `benchmarks/outputs/pilot30b/` and are never mixed
+with 20b results. A smaller answer model lowers absolute accuracy for both systems; the comparison stays paired.
+
+**Daily quota.** If the provider's daily quota runs out mid-run, the run pauses instead of recording failures: the
+question is not written, results are published only for questions both systems have answered (labelled **partial**,
+`n of 150`), and `RESUME=1 EVAL_RUN_ID=<id> make eval-run` continues later. The full run asks the 30-question
+stratified sample (seed 13) first, so any paused run has answered a representative prefix.
 
 ## 3. The two systems
 
