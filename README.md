@@ -61,11 +61,13 @@ Retrieval quality on all 150 questions (`make eval-retrieval`, no LLM calls, fro
 ```bash
 make setup              # Python venv (backend + benchmark) and frontend deps
 make hydradb            # start HydraDB on bolt://127.0.0.1:7687 (token in .hydradb/auth-token)
-export GROQ_API_KEY=... # server-side only
+cp .env.example .env    # then set GROQ_API_KEY (server-side only); make loads .env for every target
 make api                # FastAPI on :8000
 make web                # Next.js on :3000  (NEXT_PUBLIC_API_URL defaults to http://localhost:8000)
 make demo               # load the FICTIONAL demo dataset through SelfGraph into HydraDB
 make test               # unit + live HydraDB integration tests, frontend lint/typecheck
+make e2e                # browser smoke test of every page against the running stack
+make eval-retrieval     # FinanceBench retrieval metrics, all 150 questions, no LLM calls (minutes)
 make eval               # FinanceBench end to end (make eval-pilot for a 30-question subset)
 ```
 
@@ -82,7 +84,8 @@ Next.js (Vercel) ──HTTPS──> FastAPI ──SelfGraph──> HydraDB graph
 ```
 
 Deployment: the frontend goes on Vercel. The backend needs a persistent host because HydraDB is a stateful server.
-`deploy/Dockerfile` packages HydraDB and the API in one container with a `/data` volume.
+`deploy/Dockerfile` packages HydraDB and the API in one container with a `/data` volume. See
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Demo data vs benchmark data
 

@@ -63,7 +63,9 @@ class GroqClient:
     def __init__(self, timeout: float = 120.0) -> None:
         self.http = httpx.AsyncClient(timeout=timeout)
         self.limiters: dict[str, _Limiter] = {}
-        self.api_key = os.getenv("GROQ_API_KEY", "proxy-injected")  # the network proxy injects the real key
+        self.api_key = os.getenv("GROQ_API_KEY", "")
+        if not self.api_key:
+            raise SystemExit("GROQ_API_KEY is not set. Put it in .env (make loads it) or export it before `make eval`.")
 
     def _limiter(self, model: str) -> _Limiter:
         return self.limiters.setdefault(model, _Limiter(TPM_LIMIT))
