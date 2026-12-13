@@ -24,7 +24,7 @@ export default function Landing() {
     <div className="min-h-screen bg-bg">
       <header className="sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
-          <Link href="/" className="flex items-center gap-2 text-base font-extrabold tracking-tight"><Logo size={30} /> AUDIT<span className="-ml-2 text-accent">GRAPH</span></Link>
+          <Link href="/" className="flex items-center gap-2 text-base font-semibold tracking-tight"><Logo size={30} /> AUDIT<span className="-ml-2 text-accent">GRAPH</span></Link>
           <nav className="hidden gap-5 text-sm font-medium text-ink-2 md:flex">
             <a href="#how" className="hover:text-ink">How it works</a>
             <a href="#proof" className="hover:text-ink">Benchmark</a>
@@ -43,7 +43,7 @@ export default function Landing() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1 text-xs font-semibold text-ink-2">
               <span className="size-1.5 rounded-full bg-brand" /> Corporate intelligence &amp; financial risk investigation
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl">
               Connect the facts.<br /><span className="relative inline-block">Uncover the risks.<span className="absolute inset-x-0 bottom-1 -z-10 h-3 bg-brand sm:h-4" /></span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
@@ -94,7 +94,7 @@ export default function Landing() {
                   <h3 className="text-sm font-bold uppercase tracking-wider">{p.name}</h3>
                   {p.featured && <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">For teams</span>}
                 </div>
-                <div className="mt-4 flex items-baseline gap-1.5"><span className="text-4xl font-extrabold tracking-tight">{p.price}</span><span className={p.featured ? "text-xs text-[#b4b9c0]" : "text-xs text-ink-3"}>{p.unit}</span></div>
+                <div className="mt-4 flex items-baseline gap-1.5"><span className="text-4xl font-semibold tracking-tight">{p.price}</span><span className={p.featured ? "text-xs text-[#b4b9c0]" : "text-xs text-ink-3"}>{p.unit}</span></div>
                 <p className={p.featured ? "mt-1 text-sm text-[#b4b9c0]" : "mt-1 text-sm text-ink-2"}>{p.for}</p>
                 <ul className="mt-5 space-y-2 text-sm">
                   {p.items.map((it) => <li key={it} className="flex gap-2"><CheckCircle2 className={p.featured ? "mt-0.5 size-4 shrink-0 text-brand" : "mt-0.5 size-4 shrink-0 text-accent"} />{it}</li>)}
@@ -107,7 +107,7 @@ export default function Landing() {
         <section className="py-12">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 sm:flex-row sm:items-center sm:p-10">
             <div>
-              <h2 className="text-3xl font-extrabold tracking-tight text-ink">Open a case in the demo workspace</h2>
+              <h2 className="text-3xl font-semibold tracking-tight text-ink">Open a case in the demo workspace</h2>
               <p className="mt-2 max-w-xl text-ink/80">The demo uses a fictional company network, so you can test ownership chains, circular payments and director overlaps without real personal data.</p>
             </div>
             <Link href="/overview" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-night px-6 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-night-3">
@@ -131,7 +131,7 @@ function SectionTitle({ kicker, title, body }: { kicker: string; title: string; 
   return (
     <div className="max-w-2xl">
       <div className="text-xs font-bold uppercase tracking-[0.16em] text-accent">{kicker}</div>
-      <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{title}</h2>
+      <h2 className="mt-2 text-3xl font-medium tracking-tight text-ink">{title}</h2>
       {body && <p className="mt-3 leading-relaxed text-ink-2">{body}</p>}
     </div>
   );

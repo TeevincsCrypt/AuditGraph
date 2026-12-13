@@ -8,15 +8,15 @@ export function Card({ className, children, title, action, subtitle }: { classNa
   return (
     <section className={cn("rounded-2xl border border-line/70 bg-panel shadow-card", className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 px-5 pb-1 pt-4">
+        <header className="flex items-start justify-between gap-3 px-6 pb-1 pt-5">
           <div>
-            <h2 className="text-[15px] font-bold tracking-tight text-ink">{title}</h2>
+            <h2 className="text-lg font-medium tracking-tight text-ink">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
           </div>
           {action}
         </header>
       )}
-      <div className="px-5 pb-5 pt-3">{children}</div>
+      <div className="px-6 pb-6 pt-3">{children}</div>
     </section>
   );
 }
@@ -28,7 +28,7 @@ export function Button({ variant = "outline", size = "md", loading, className, c
       {...rest}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         size === "sm" ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm",
         variant === "primary" && "bg-brand text-ink hover:bg-brand-strong",
         variant === "outline" && "border border-line-strong bg-panel text-ink hover:border-ink/40 hover:bg-panel-2",
@@ -83,7 +83,7 @@ export function Stat({ label, value, hint, href }: { label: string; value: React
   const body = (
     <div className="h-full rounded-2xl border border-line/70 bg-panel px-4 py-3.5 shadow-card transition-colors hover:border-line-strong">
       <div className="text-xs font-medium text-ink-2">{label}</div>
-      <div className="tabular mt-1 text-2xl font-bold tracking-tight text-ink">{value}</div>
+      <div className="tabular mt-1 text-[26px] font-medium tracking-tight text-ink">{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-ink-3">{hint}</div>}
     </div>
   );
@@ -115,7 +115,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[28px] font-medium tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

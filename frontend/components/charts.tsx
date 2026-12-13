@@ -7,7 +7,7 @@ function Tip({ active, payload, label, unit }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-xs shadow-card">
-      <div className="mb-0.5 text-ink-2">{label ?? payload[0].payload.label}</div>
+      <div className="mb-0.5 text-ink-2">{payload[0].payload.full ?? label ?? payload[0].payload.label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-1.5 text-ink">
           <span className="size-2 rounded-sm" style={{ background: p.color || p.payload.color }} />
@@ -52,6 +52,28 @@ export function CompareBars({ data, unit = "", height = 220, format }: { data: {
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+  );
+}
+
+/** Thin paired vertical bars (reference-design style): one shared axis, legend dots below, tooltip per bar.
+ *  The gold series is below 3:1 contrast on white, so the caller must also offer a table view of the same numbers. */
+export function PairBars({ data, height = 230 }: { data: { label: string; full: string; vector: number; graph: number }[]; height?: number }) {
+  return (
+    <div>
+      <ResponsiveContainer width="100%" height={height}>
+        <BarChart data={data} margin={{ left: 0, right: 0, top: 8, bottom: 0 }} barGap={4} barCategoryGap="30%">
+          <XAxis dataKey="label" tick={{ fill: "#4f5661", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis hide domain={[0, 100]} />
+          <Tooltip content={<Tip unit="%" />} cursor={{ fill: "rgba(18,20,23,0.04)" }} />
+          <Bar dataKey="graph" name="Graph RAG" fill="#e0a800" radius={[6, 6, 6, 6]} barSize={12} isAnimationActive={false} />
+          <Bar dataKey="vector" name="Vector RAG" fill="#4a7fb5" radius={[6, 6, 6, 6]} barSize={12} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+      <div className="mt-1 flex justify-center gap-6 text-[13px] text-ink-2">
+        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-series-2" /> Graph RAG</span>
+        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-series-1" /> Vector RAG</span>
+      </div>
+    </div>
   );
 }
 
