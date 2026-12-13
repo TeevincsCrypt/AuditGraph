@@ -18,8 +18,10 @@ them on HydraDB's official channel.
 - ✅ `make eval` runs the whole pipeline; no hand-entered numbers
 - ✅ Retrieval-only eval on all 150 questions, zero LLM tokens (`make eval-retrieval`): evidence-page recall@5
   26.3% (vector) vs 65.0% (graph); 3 graph fallbacks
-- 🟡 Pilot LLM run (30 questions, stratified, seed 13) on the current retriever: running
-- ⬜ Full 150-question run → `BENCHMARK_RESULTS.md` (may need a paid Groq tier; see the blockers below)
+- ⛔ Pilot LLM run (30 questions, stratified, seed 13): paused at 31/60 answers when Groq's free-tier daily cap
+  (200K tokens/day on gpt-oss-120b) was reached. Partial rows are kept; `RESUME=1 EVAL_RUN_ID=pilot30b` continues it
+- ⛔ Full 150-question run → `BENCHMARK_RESULTS.md`: needs ~910K answer tokens, so Groq's paid Dev tier (the free
+  tier's 200K tokens/day would take ~5 days)
 - ⬜ Accuracy, cost per question and latency per question reported from that run
 
 ## Product
