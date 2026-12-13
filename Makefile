@@ -2,7 +2,7 @@
 PY        ?= backend/.venv/bin/python
 BENCH_ENV  = cd benchmarks && HF_HUB_DISABLE_XET=1
 
-.PHONY: help setup hydradb api web demo proof test test-backend test-web eval eval-data eval-prepare eval-graph eval-pilot eval-run
+.PHONY: help setup hydradb api web demo proof test test-backend test-web eval eval-data eval-prepare eval-graph eval-pilot eval-run eval-retrieval
 
 help:
 	@echo "setup        install backend (venv) and frontend deps"
@@ -14,6 +14,7 @@ help:
 	@echo "test         backend + frontend tests"
 	@echo "eval         FinanceBench: download -> prepare -> graph build -> Vector RAG vs Graph RAG (all 150 questions)"
 	@echo "eval-pilot   same, on a stratified 30-question subset"
+	@echo "eval-retrieval  retrieval-only metrics, all 150 questions, zero LLM tokens"
 
 setup:
 	python3 -m venv backend/.venv && $(PY) -m pip install -r backend/requirements.txt
@@ -55,6 +56,9 @@ eval-run:
 	$(BENCH_ENV) ../$(PY) -m fbench.run_eval
 
 eval: eval-graph eval-run
+
+eval-retrieval: eval-graph
+	$(BENCH_ENV) ../$(PY) -m fbench.retrieval_eval
 
 eval-pilot: eval-graph
 	$(BENCH_ENV) EVAL_LIMIT=30 ../$(PY) -m fbench.run_eval

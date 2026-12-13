@@ -1,0 +1,33 @@
+{
+  "n_questions": 150,
+  "top_k": 5,
+  "systems": {
+    "vector_rag": {
+      "doc_hit_rate": 0.74,
+      "doc_precision_at_k": 0.372,
+      "evidence_page_recall_at_k": 0.2633,
+      "any_gold_page_rate": 0.28,
+      "retrieval_seconds_mean": 0.0276,
+      "fallbacks": 0,
+      "page_recall_by_type": {
+        "metrics-generated": 0.19,
+        "domain-relevant": 0.18,
+        "novel-generated": 0.42
+      }
+    },
+    "graph_rag": {
+      "doc_hit_rate": 0.9,
+      "doc_precision_at_k": 0.8773,
+      "evidence_page_recall_at_k": 0.65,
+      "any_gold_page_rate": 0.6533,
+      "retrieval_seconds_mean": 0.0674,
+      "fallbacks": 3,
+      "page_recall_by_type": {
+        "metrics-generated": 0.94,
+        "domain-relevant": 0.55,
+        "novel-generated": 0.46
+      }
+    }
+  },
+  "generated_at": "2026-12-13T12:32:05Z"
+}

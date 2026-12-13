@@ -70,7 +70,9 @@ class GroqClient:
 
     async def chat(self, model: str, system: str, user: str, *, temperature: float = 0, max_tokens: int = 1000,
                    reasoning_effort: str | None = None) -> LLMResult:
-        est = int((len(system) + len(user)) / 3.2) + max_tokens
+        # Reserve the prompt plus a typical completion, then correct the window to the real usage after the call.
+        # (Reserving max_tokens every time throttled us to ~1 call/min on the 8K TPM free tier.)
+        est = int((len(system) + len(user)) / 3.2) + min(max_tokens, 600)
         limiter = self._limiter(model)
         queue = await limiter.acquire(est)
         body: dict = {"model": model, "temperature": temperature, "max_completion_tokens": max_tokens,
