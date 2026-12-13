@@ -59,8 +59,12 @@ if (process.env.E2E_LLM === "1") {
   const got = await page.getByText("Passages and records given to the LLM", { exact: false }).first()
     .waitFor({ timeout: 180000 }).then(() => true).catch(() => false);
   check("Investigator returns an answer with evidence", got);
-  const cites = await page.locator("text=/\\[(F|S|P)\\d+\\]/").count();
-  check("Answer contains citations", cites > 0, `${cites} citation markers`);
+  // Citations render as links to the cited fact / path / passage (#cite-F3 etc.); each must point at a real item.
+  const cites = await page.locator('a[href^="#cite-"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").slice(1)));
+  const dangling = [];
+  for (const id of new Set(cites)) if (!(await page.locator(`[id="${id}"]`).count())) dangling.push(id);
+  check("Answer contains citations", cites.length > 0, `${cites.length} citation links`);
+  check("Every citation resolves to evidence on the page", dangling.length === 0, dangling.join(", "));
 }
 
 await browser.close();

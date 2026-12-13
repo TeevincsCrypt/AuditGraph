@@ -1,0 +1,70 @@
+# Deployment
+
+```
+Browser ──► Next.js frontend (Vercel) ──HTTPS──► FastAPI + HydraDB (one container, persistent volume /data)
+                                                   └─► Groq API (server-side key)
+```
+
+HydraDB is a stateful database process, so the backend needs a **container host with a persistent disk**: Render,
+Railway, Fly.io or any VM with Docker. Vercel and Netlify functions cannot run it.
+
+## What has been verified, and what has not
+| Check | Status |
+|---|---|
+| Backend image builds and runs; HydraDB starts inside it; `/api/health` reports it connected | ✅ locally (sandbox build variant that adds the sandbox's TLS CA) |
+| `X-API-Key` enforced on writes (401 without, 200 with) | ✅ locally |
+| All 8 demo files ingest through SelfGraph + Groq into the container's HydraDB | ✅ locally |
+| Data survives a container restart (volume on `/data`) | ✅ locally (50 entities, 8 jobs kept) |
+| Memory with the demo loaded | ~131 MiB (idle, after graph, risk and PDF requests) |
+| `deploy/Dockerfile` built on a public host from `ghcr.io/hydra-db/hydradb:0.5.0` | ⬜ not yet: the sandbox cannot pull from ghcr. The image's binary path and runtime libraries were checked against HydraDB's own Dockerfile at the pinned commit |
+| Public backend URL, Vercel frontend, test from a fresh browser | ⬜ needs the host accounts |
+
+## 1. Backend container
+Environment variables (set as secrets on the host, never in the repo):
+
+| Variable | Value |
+|---|---|
+| `GROQ_API_KEY` | your Groq key (required for ingestion of narrative text and for the investigator) |
+| `AUDITGRAPH_API_KEY` | a long random string; required for uploads, demo load and resets on a public deployment |
+| `CORS_ORIGINS` | the frontend URL, e.g. `https://auditgraph.vercel.app` |
+| `PORT` | the port the host routes to (default 8000) |
+| `GRAPH_USAGE_REPORT_ENABLED` | optional, `false` turns off HydraDB's anonymous usage reports |
+
+Build and run anywhere with Docker:
+```bash
+docker build -f deploy/Dockerfile -t auditgraph-api .
+# If ghcr.io/hydra-db/hydradb:0.5.0 cannot be pulled, build HydraDB first and point the build at it:
+#   scripts/build_hydradb_image.sh   # prints the tag, e.g. auditgraph/hydradb:0deffbc91d26
+#   docker build -f deploy/Dockerfile --build-arg HYDRADB_IMAGE=auditgraph/hydradb:0deffbc91d26 -t auditgraph-api .
+docker run -d --name auditgraph -p 8000:8000 -v auditgraph-data:/data \
+  -e GROQ_API_KEY=... -e AUDITGRAPH_API_KEY=... -e CORS_ORIGINS=https://<your-frontend> auditgraph-api
+curl -s localhost:8000/api/health
+curl -s -X POST -H "X-API-Key: $AUDITGRAPH_API_KEY" localhost:8000/api/demo/load   # synthetic demo data
+```
+
+Host notes (choose one):
+- **Render:** New → Web Service → this repo, runtime Docker, Dockerfile path `deploy/Dockerfile`, add a persistent disk
+  mounted at `/data` (disks need a paid instance), health check path `/api/health`.
+- **Railway:** New service from the repo, set `RAILWAY_DOCKERFILE_PATH=deploy/Dockerfile`, add a volume at `/data`.
+- **Fly.io:** `fly launch --dockerfile deploy/Dockerfile --no-deploy`, `fly volumes create data --size 1`, mount it at
+  `/data` in `fly.toml`, `fly secrets set GROQ_API_KEY=... AUDITGRAPH_API_KEY=...`, `fly deploy`.
+- **VM:** the `docker run` above behind a TLS reverse proxy (Caddy or nginx).
+
+Run a single instance: the container holds the database.
+
+## 2. Frontend on Vercel
+Project root `frontend`, framework Next.js, environment variable `NEXT_PUBLIC_API_URL=https://<backend-host>`. The
+backend already allows `https://*.vercel.app` origins; add a custom domain to `CORS_ORIGINS` if you use one.
+Security note: that rule lets any page hosted on vercel.app read the API from a browser. Reads only expose the
+(synthetic) demo graph and every write needs `X-API-Key`, but for private data remove the wildcard in
+`backend/app/main.py` and list your exact origin in `CORS_ORIGINS`.
+
+Admin actions (upload, demo load, reset) need the API key: enter it once in **Settings**. It is kept in that browser's
+local storage and sent as `X-API-Key`.
+
+## 3. Verify the deployment
+```bash
+WEB_URL=https://<frontend> API_URL=https://<backend> make e2e            # every page, graph, PDF
+WEB_URL=https://<frontend> API_URL=https://<backend> E2E_LLM=1 make e2e  # plus one investigator question
+```
+A deployment is reported as working only after this passes against the public URLs.

@@ -98,6 +98,7 @@ Deployment: the frontend goes on Vercel. The backend needs a persistent host bec
 - [`docs/TECHNICAL_RESEARCH.md`](docs/TECHNICAL_RESEARCH.md): HydraDB and SelfGraph findings, decisions, limitations
 - [`docs/GO_TO_MARKET.md`](docs/GO_TO_MARKET.md): market, positioning, proposed pricing
 - [`docs/PITCH.md`](docs/PITCH.md), [`docs/X_ARTICLE_DRAFT.md`](docs/X_ARTICLE_DRAFT.md) (draft, unpublished), [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md)
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): backend container + Vercel frontend, and what has been verified
 - [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md)
 
 ## Limitations
