@@ -1,35 +1,49 @@
 @import "tailwindcss";
 
-/* AuditGraph dark charcoal theme. Chart colors were validated with the dataviz palette checker on the
-   panel surface (#161a20): series-1 #338ced, series-2 #e76624, series-3 #00a888 (all checks pass). */
+/* AuditGraph light theme: black sidebar, light-gray canvas, white cards, yellow brand.
+   Chart series were validated with the dataviz palette checker on the white card surface (#ffffff, light mode):
+   series-1 #4a7fb5 (Vector RAG) and series-2 #e0a800 (Graph RAG) pass every check; the gold carries a
+   contrast WARN, so every chart that uses it ships direct value labels and a table view. */
 @theme {
-  --color-bg: #0f1115;
-  --color-panel: #161a20;
-  --color-panel-2: #1c2129;
-  --color-line: #262c35;
-  --color-line-strong: #343b46;
-  --color-ink: #e6e8eb;
-  --color-ink-2: #9aa3ad;
-  --color-ink-3: #6b7480;
-  --color-accent: #22d3ee;
-  --color-accent-2: #338ced;
-  --color-series-1: #338ced;
-  --color-series-2: #e76624;
+  --color-bg: #eef0f3;
+  --color-panel: #ffffff;
+  --color-panel-2: #f5f6f8;
+  --color-line: #e6e8ec;
+  --color-line-strong: #d3d7de;
+  --color-ink: #121417;
+  --color-ink-2: #4f5661;
+  --color-ink-3: #626975;
+  --color-accent: #8a6100;
+  --color-accent-2: #4a7fb5;
+  --color-brand: #f5c400;
+  --color-brand-strong: #e0b400;
+  --color-night: #0b0c0e;
+  --color-night-2: #17191d;
+  --color-night-3: #24272c;
+  --color-series-1: #4a7fb5;
+  --color-series-2: #e0a800;
   --color-series-3: #00a888;
   --color-good: #0aac23;
   --color-warning: #fbb315;
   --color-serious: #f18a59;
   --color-critical: #dc3c3d;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Status text on white needs darker steps than the status fills. */
+  --color-good-ink: #15803d;
+  --color-warning-ink: #8a5a00;
+  --color-serious-ink: #b9480f;
+  --color-critical-ink: #b42323;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: 0 1px 2px rgb(16 18 22 / 0.04), 0 4px 16px rgb(16 18 22 / 0.05);
 }
 
 html, body { background: var(--color-bg); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-* { scrollbar-color: #343b46 transparent; scrollbar-width: thin; }
+* { scrollbar-color: #c9ced6 transparent; scrollbar-width: thin; }
 .tabular { font-variant-numeric: tabular-nums; }
 .react-flow__attribution { display: none; }
-.react-flow__controls button { background: #1c2129; border-color: #262c35; fill: #9aa3ad; }
-.react-flow__controls button:hover { background: #262c35; }
+.react-flow__controls { box-shadow: var(--shadow-card); border-radius: 10px; overflow: hidden; }
+.react-flow__controls button { background: #ffffff; border-color: #e6e8ec; fill: #4f5661; }
+.react-flow__controls button:hover { background: #f5f6f8; }
 .prose-ag p { margin: 0.4rem 0; }
-.prose-ag code { font-family: var(--font-mono); font-size: 0.85em; color: #22d3ee; }
+.prose-ag code { font-family: var(--font-mono); font-size: 0.85em; color: #8a6100; }

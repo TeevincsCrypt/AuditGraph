@@ -14,9 +14,9 @@ const EntityNode = memo(function EntityNode({ data }: NodeProps<Node<NodeData>>)
   const Icon = s.icon;
   return (
     <div
-      className="flex max-w-[180px] items-center gap-1.5 rounded-md border bg-panel-2 px-2 py-1 text-[11px] shadow transition-opacity"
-      style={{ borderColor: data.selected ? "#22d3ee" : data.hot ? "#22d3ee99" : s.color + "88", opacity: data.dim ? 0.25 : 1,
-               boxShadow: data.selected ? "0 0 0 2px #22d3ee55" : undefined }}
+      className="flex max-w-[180px] items-center gap-1.5 rounded-lg border bg-panel px-2 py-1 text-[11px] shadow-sm transition-opacity"
+      style={{ borderColor: data.selected ? "#121417" : data.hot ? "#e0a800aa" : s.color + "88", opacity: data.dim ? 0.25 : 1,
+               boxShadow: data.selected ? "0 0 0 2px #f5c40066" : undefined }}
       title={`${s.label}: ${data.entity.name}`}
     >
       <Handle type="target" position={Position.Top} className="!size-1 !border-0 !bg-transparent" />
@@ -60,17 +60,17 @@ export function GraphCanvas({ nodes, edges, selectedId, highlightNodes, highligh
     const stale = e.invalidated_at || (e.properties as any)?.status === "ended";
     return {
       id: e.id, source: e.from, target: e.to, label: hot || edges.length <= 40 ? relLabel(e.type) : undefined,
-      labelStyle: { fill: hot ? "#22d3ee" : "#9aa3ad", fontSize: 9 },
-      labelBgStyle: { fill: "#0f1115", fillOpacity: 0.85 },
-      style: { stroke: hot ? "#22d3ee" : "#4a525e", strokeWidth: hot ? 2.5 : 1.2, opacity: anyHot && !hot ? 0.18 : 1, strokeDasharray: stale ? "4 3" : undefined },
-      markerEnd: { type: MarkerType.ArrowClosed, color: hot ? "#22d3ee" : "#4a525e", width: 14, height: 14 },
+      labelStyle: { fill: hot ? "#121417" : "#4f5661", fontSize: 9 },
+      labelBgStyle: { fill: "#ffffff", fillOpacity: 0.9 },
+      style: { stroke: hot ? "#121417" : "#9aa1ab", strokeWidth: hot ? 2.5 : 1.2, opacity: anyHot && !hot ? 0.18 : 1, strokeDasharray: stale ? "4 3" : undefined },
+      markerEnd: { type: MarkerType.ArrowClosed, color: hot ? "#121417" : "#9aa1ab", width: 14, height: 14 },
     };
   }), [edges, highlightEdges, anyHot]);
   return (
-    <div style={{ height }} className="rounded-lg border border-line bg-[#0c0e12]">
+    <div style={{ height }} className="rounded-xl border border-line bg-panel-2">
       <ReactFlow nodes={rfNodes} edges={rfEdges} nodeTypes={nodeTypes} fitView minZoom={0.1} maxZoom={2.5}
         onNodeClick={(_, n) => onNode?.(n.id)} onEdgeClick={(_, e) => onEdge?.(e.id)} nodesConnectable={false} proOptions={{ hideAttribution: true }}>
-        <Background color="#1d222a" gap={22} />
+        <Background color="#d3d7de" gap={22} />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>
@@ -85,7 +85,7 @@ export function TypeLegend({ types }: { types: string[] }) {
         const I = s.icon;
         return <span key={t} className="flex items-center gap-1"><I className="size-3" style={{ color: s.color }} />{s.label}</span>;
       })}
-      <span className="flex items-center gap-1"><svg width="18" height="6"><line x1="0" y1="3" x2="18" y2="3" stroke="#4a525e" strokeDasharray="4 3" /></svg>ended / superseded</span>
+      <span className="flex items-center gap-1"><svg width="18" height="6"><line x1="0" y1="3" x2="18" y2="3" stroke="#9aa1ab" strokeDasharray="4 3" /></svg>ended / superseded</span>
     </div>
   );
 }

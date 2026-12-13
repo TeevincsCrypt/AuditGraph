@@ -12,8 +12,9 @@ const API = process.env.API_URL || "http://localhost:8000";
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 
-// Behind an HTTPS proxy (CI, sandboxes) route the browser through it too.
-const proxyUrl = process.env.HTTPS_PROXY || process.env.https_proxy;
+// Behind an HTTPS proxy (CI, sandboxes) route the browser through it too, unless the stack under test is local.
+const isLocal = (u) => /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(u);
+const proxyUrl = isLocal(WEB) && isLocal(API) ? null : process.env.HTTPS_PROXY || process.env.https_proxy;
 let proxy;
 if (proxyUrl) {
   const u = new URL(proxyUrl);
@@ -41,7 +42,14 @@ const health = await (await fetch(API + "/api/health")).json();
 check("API health: HydraDB connected", health?.hydradb?.connected === true, `entities=${health?.hydradb?.entities_in_namespace}`);
 check("Demo namespace has entities", (health?.hydradb?.entities_in_namespace || 0) > 0);
 
-await visit("/", "Overview");
+await visit("/", /Connect the facts/);
+await page.waitForFunction(() => /Retrieval quality, all \d+ questions|Results are unavailable/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
+const landing = await page.textContent("body");
+check("Landing page loads live benchmark numbers", /Retrieval quality, all \d+ questions/.test(landing || ""));
+check("Landing CTA links into the app", (await page.locator('a[href="/overview"]').count()) > 0);
+await visit("/overview", "Overview");
+await page.waitForSelector("text=Risk leads to review", { timeout: 15000 }).catch(() => {});
+check("Overview hero card shows live risk count", await page.locator("text=Risk leads to review").isVisible().catch(() => false));
 await visit("/data-sources", "Data Sources");
 await visit("/corporate", "Corporate Intelligence");
 await visit("/graph", "Graph Explorer");

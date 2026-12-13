@@ -99,8 +99,8 @@ function Results({ b }: { b: Bench }) {
                 <div className="mt-1 text-xs text-ink-2">Gold: <span className="text-ink">{e.gold}</span> · filing {e.gold_doc}</div>
                 <div className="mt-2 grid gap-2 md:grid-cols-2">
                   {([["Vector RAG", e.vector], ["Graph RAG", e.graph]] as const).map(([n, s]) => (
-                    <div key={n} className="rounded border border-line bg-[#12151a] p-2 text-xs">
-                      <div className="mb-1 flex items-center gap-1.5 font-medium">{s.correct ? <CheckCircle2 className="size-3.5 text-good" /> : <XCircle className="size-3.5 text-critical" />}{n} — {s.correct ? "correct" : "incorrect"}</div>
+                    <div key={n} className="rounded border border-line bg-panel-2 p-2 text-xs">
+                      <div className="mb-1 flex items-center gap-1.5 font-medium">{s.correct ? <CheckCircle2 className="size-3.5 text-good-ink" /> : <XCircle className="size-3.5 text-critical-ink" />}{n} — {s.correct ? "correct" : "incorrect"}</div>
                       <div className="mb-1 text-[11px] text-ink-3">Retrieved from: {s.docs.join(", ")}</div>
                       <p className="line-clamp-6 whitespace-pre-wrap text-ink-2">{s.answer}</p>
                     </div>

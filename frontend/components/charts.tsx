@@ -1,12 +1,12 @@
 "use client";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const AXIS = { stroke: "#474747", tick: { fill: "#9aa3ad", fontSize: 11 } };
+const AXIS = { stroke: "#d3d7de", tick: { fill: "#4f5661", fontSize: 11 } };
 
 function Tip({ active, payload, label, unit }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-line-strong bg-panel-2 px-2.5 py-1.5 text-xs shadow-lg">
+    <div className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-xs shadow-card">
       <div className="mb-0.5 text-ink-2">{label ?? payload[0].payload.label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-1.5 text-ink">
@@ -19,15 +19,15 @@ function Tip({ active, payload, label, unit }: any) {
 }
 
 /** Single-series horizontal bars (magnitude): one hue, no legend, value labelled at the bar end. */
-export function HBar({ data, color = "#338ced", unit = "", height }: { data: { label: string; value: number }[]; color?: string; unit?: string; height?: number }) {
+export function HBar({ data, color = "#4a7fb5", unit = "", height }: { data: { label: string; value: number }[]; color?: string; unit?: string; height?: number }) {
   return (
     <ResponsiveContainer width="100%" height={height ?? Math.max(120, data.length * 30 + 20)}>
       <BarChart data={data} layout="vertical" margin={{ left: 4, right: 36, top: 4, bottom: 4 }} barCategoryGap={6}>
         <XAxis type="number" hide />
         <YAxis type="category" dataKey="label" width={170} {...AXIS} axisLine={false} tickLine={false} />
-        <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+        <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "rgba(18,20,23,0.04)" }} />
         <Bar dataKey="value" name="Count" fill={color} radius={[0, 4, 4, 0]} maxBarSize={16} isAnimationActive={false}>
-          <LabelList dataKey="value" position="right" fill="#e6e8eb" fontSize={11} formatter={(v: any) => `${v}${unit}`} />
+          <LabelList dataKey="value" position="right" fill="#121417" fontSize={11} formatter={(v: any) => `${v}${unit}`} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -40,15 +40,15 @@ export function CompareBars({ data, unit = "", height = 220, format }: { data: {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ left: 0, right: 8, top: 18, bottom: 0 }} barGap={2} barCategoryGap="28%">
-        <CartesianGrid vertical={false} stroke="#303030" />
+        <CartesianGrid vertical={false} stroke="#e6e8ec" />
         <XAxis dataKey="label" {...AXIS} tickLine={false} />
         <YAxis {...AXIS} tickLine={false} axisLine={false} width={56} tickFormatter={(v) => f(v)} />
-        <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
-        <Bar dataKey="vector" name="Vector RAG" fill="#338ced" radius={[4, 4, 0, 0]} maxBarSize={34} isAnimationActive={false}>
-          <LabelList dataKey="vector" position="top" fill="#e6e8eb" fontSize={11} formatter={(v: any) => f(v)} />
+        <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "rgba(18,20,23,0.04)" }} />
+        <Bar dataKey="vector" name="Vector RAG" fill="#4a7fb5" radius={[4, 4, 0, 0]} maxBarSize={34} isAnimationActive={false}>
+          <LabelList dataKey="vector" position="top" fill="#121417" fontSize={11} formatter={(v: any) => f(v)} />
         </Bar>
-        <Bar dataKey="graph" name="Graph RAG (AuditGraph)" fill="#e76624" radius={[4, 4, 0, 0]} maxBarSize={34} isAnimationActive={false}>
-          <LabelList dataKey="graph" position="top" fill="#e6e8eb" fontSize={11} formatter={(v: any) => f(v)} />
+        <Bar dataKey="graph" name="Graph RAG (AuditGraph)" fill="#e0a800" radius={[4, 4, 0, 0]} maxBarSize={34} isAnimationActive={false}>
+          <LabelList dataKey="graph" position="top" fill="#121417" fontSize={11} formatter={(v: any) => f(v)} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

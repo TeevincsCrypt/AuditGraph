@@ -14,7 +14,8 @@ Every answer comes with the real graph path and the source passages behind it.
 
 Built for **Prove It: The HydraDB Hackathon** (Finance track).
 
-**Live demo:** https://auditgraph.vercel.app (synthetic, fictional companies) · API health:
+**Live demo:** https://auditgraph.vercel.app (landing page) and https://auditgraph.vercel.app/overview (the app, on
+synthetic, fictional companies) · API health:
 https://auditgraph-api-production.up.railway.app/api/health
 
 ## What it does

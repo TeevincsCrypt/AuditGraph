@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "./globals.css";
-import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
   title: "AuditGraph — Corporate intelligence & financial risk investigation",
@@ -9,10 +9,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <body>
-        <Shell>{children}</Shell>
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

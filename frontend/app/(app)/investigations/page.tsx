@@ -111,7 +111,7 @@ function Detail({ id, onDeleted, onChanged }: { id: string; onDeleted: () => voi
             {inv.entities.map((eid) => (
               <li key={eid} className="flex items-center gap-2 text-sm">
                 <TypeIcon type={byId[eid]?.type || ""} /><Link href={`/graph?focus=${encodeURIComponent(eid)}`} className="hover:text-accent">{byId[eid]?.name || eid}</Link>
-                <button className="ml-auto text-xs text-ink-3 hover:text-[#ff8a8a]" onClick={() => patch({ entities: inv.entities.filter((x) => x !== eid) })}>remove</button>
+                <button className="ml-auto text-xs text-ink-3 hover:text-critical-ink" onClick={() => patch({ entities: inv.entities.filter((x) => x !== eid) })}>remove</button>
               </li>
             ))}
           </ul>

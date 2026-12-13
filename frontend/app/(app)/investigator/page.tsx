@@ -112,7 +112,7 @@ function AnswerView({ a, onAsk }: { a: Answer; onAsk: (q: string) => void }) {
       <Card title={<span className="flex items-center gap-1.5"><Bot className="size-4 text-accent" /> Answer</span>}
         action={<div className="flex items-center gap-2"><Badge tone={conf === "high" ? "good" : conf === "medium" ? "warn" : "bad"}><ShieldCheck className="size-3" /> confidence: {a.confidence}</Badge>
           {a.as_of && <Badge>as of {a.as_of}</Badge>}</div>}>
-        {a.insufficient_evidence && <div className="mb-2 rounded border border-warning/40 bg-warning/10 px-2 py-1 text-xs text-warning">Insufficient evidence in the graph to answer this question.</div>}
+        {a.insufficient_evidence && <div className="mb-2 rounded border border-warning/40 bg-warning/15 px-2 py-1 text-xs text-warning-ink">Insufficient evidence in the graph to answer this question.</div>}
         <p className="text-sm leading-relaxed text-ink">{withCites(a.direct_answer || "")}</p>
         {a.key_findings.length > 0 && (
           <ul className="mt-3 space-y-1.5">
@@ -124,10 +124,10 @@ function AnswerView({ a, onAsk }: { a: Answer; onAsk: (q: string) => void }) {
             ))}
           </ul>
         )}
-        {a.historical_context && <div className="mt-3 rounded-md border border-line bg-[#12151a] p-2.5 text-sm text-ink-2"><Clock className="mr-1 inline size-3.5 text-accent" /><b className="text-ink">Historical context: </b>{withCites(a.historical_context)}</div>}
+        {a.historical_context && <div className="mt-3 rounded-md border border-line bg-panel-2 p-2.5 text-sm text-ink-2"><Clock className="mr-1 inline size-3.5 text-accent" /><b className="text-ink">Historical context: </b>{withCites(a.historical_context)}</div>}
         <div className="mt-3 text-xs text-ink-2"><b className="text-ink">Why this confidence:</b> {a.confidence_reason}</div>
         {a.limitations?.length > 0 && <div className="mt-2 text-xs text-ink-2"><b className="text-ink">Limitations:</b><ul className="ml-4 list-disc">{a.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul></div>}
-        {a.invalid_citations_removed?.length > 0 && <div className="mt-2 text-[11px] text-warning">Removed {a.invalid_citations_removed.length} citation(s) that did not match retrieved evidence: {a.invalid_citations_removed.join(", ")}</div>}
+        {a.invalid_citations_removed?.length > 0 && <div className="mt-2 text-[11px] text-warning-ink">Removed {a.invalid_citations_removed.length} citation(s) that did not match retrieved evidence: {a.invalid_citations_removed.join(", ")}</div>}
         {a.follow_up_questions?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5"><Lightbulb className="size-4 text-accent" />
             {a.follow_up_questions.map((f) => <button key={f} onClick={() => onAsk(f)} className="rounded-full border border-line-strong px-2.5 py-0.5 text-[11px] text-ink-2 hover:border-accent hover:text-accent">{f}</button>)}

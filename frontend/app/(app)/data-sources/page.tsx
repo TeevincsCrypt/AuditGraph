@@ -105,19 +105,19 @@ function JobRow({ j }: { j: Job }) {
           return (
             <span key={s} className="flex items-center gap-1 text-[10px]">
               {i > 0 && <span className="h-px w-3 bg-line-strong" />}
-              <Icon className={`size-3 ${cur ? "animate-spin text-accent" : done ? "text-good" : skipped ? "text-ink-3" : "text-ink-3"}`} />
+              <Icon className={`size-3 ${cur ? "animate-spin text-accent" : done ? "text-good-ink" : skipped ? "text-ink-3" : "text-ink-3"}`} />
               <span className={cur ? "text-accent" : done ? "text-ink-2" : "text-ink-3"}>{LABEL[s]}</span>
             </span>
           );
         })}
-        {failed && <span className="flex items-center gap-1 text-[10px] text-[#ff8a8a]"><XCircle className="size-3" /> Failed</span>}
+        {failed && <span className="flex items-center gap-1 text-[10px] text-critical-ink"><XCircle className="size-3" /> Failed</span>}
       </div>
-      {failed && j.error && <div className="mt-2 break-words text-xs text-[#ffb3b3]">{j.error}</div>}
+      {failed && j.error && <div className="mt-2 break-words text-xs text-critical-ink">{j.error}</div>}
       {j.status === "completed" && (
         <div className="mt-2 text-xs text-ink-2">
           {r.mode === "llm_extraction" ? "LLM extraction" : "Structured mapping"} · {r.entities ?? 0} entities · {r.relations ?? 0} relationships
           {r.superseded ? ` · ${r.superseded} superseded` : ""}{r.event_time ? ` · effective ${String(r.event_time).slice(0, 10)}` : ""}
-          {r.warnings?.length > 0 && <details className="mt-1"><summary className="cursor-pointer text-warning">{r.warnings.length} extraction warning(s)</summary>
+          {r.warnings?.length > 0 && <details className="mt-1"><summary className="cursor-pointer text-warning-ink">{r.warnings.length} extraction warning(s)</summary>
             <ul className="ml-4 mt-1 list-disc text-[11px] text-ink-3">{r.warnings.slice(0, 12).map((w: string, i: number) => <li key={i}>{w}</li>)}</ul></details>}
         </div>
       )}
