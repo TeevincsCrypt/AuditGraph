@@ -15,3 +15,5 @@ benchmarks/data/pdfs/
 *.log
 .DS_Store
 .vercel
+benchmarks/data/fb_repo/
+benchmarks/data/cache/
