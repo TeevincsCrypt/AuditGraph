@@ -16,7 +16,7 @@ Railway, Fly.io or any VM with Docker. Vercel and Netlify functions cannot run i
 | All 8 demo files ingest through SelfGraph + Groq into the container's HydraDB | ✅ locally |
 | Data survives a container restart (volume on `/data`) | ✅ locally (50 entities, 8 jobs kept) |
 | Memory with the demo loaded | ~131 MiB (idle, after graph, risk and PDF requests) |
-| `deploy/Dockerfile` built on a public host from `ghcr.io/hydra-db/hydradb:0.5.0` | ⬜ not yet: the sandbox cannot pull from ghcr. The image's binary path and runtime libraries were checked against HydraDB's own Dockerfile at the pinned commit |
+| `deploy/Dockerfile` builds HydraDB from source at the tested commit `0deffbc` | Required: the published `ghcr.io/hydra-db/hydradb:0.5.0` predates hydra-db/hydradb#391 ("writes work after a restart" on the local store), which a single-container deployment with a volume depends on |
 | Public backend URL, Vercel frontend, test from a fresh browser | ⬜ needs the host accounts |
 
 ## 1. Backend container
@@ -32,8 +32,8 @@ Environment variables (set as secrets on the host, never in the repo):
 
 Build and run anywhere with Docker:
 ```bash
-docker build -f deploy/Dockerfile -t auditgraph-api .
-# If ghcr.io/hydra-db/hydradb:0.5.0 cannot be pulled, build HydraDB first and point the build at it:
+docker build -f deploy/Dockerfile -t auditgraph-api .   # compiles HydraDB from source (Rust): allow 15-30 min
+# To reuse a HydraDB image you already built from the same commit:
 #   scripts/build_hydradb_image.sh   # prints the tag, e.g. auditgraph/hydradb:0deffbc91d26
 #   docker build -f deploy/Dockerfile --build-arg HYDRADB_IMAGE=auditgraph/hydradb:0deffbc91d26 -t auditgraph-api .
 docker run -d --name auditgraph -p 8000:8000 -v auditgraph-data:/data \
@@ -45,7 +45,8 @@ curl -s -X POST -H "X-API-Key: $AUDITGRAPH_API_KEY" localhost:8000/api/demo/load
 Host notes (choose one):
 - **Render:** New → Web Service → this repo, runtime Docker, Dockerfile path `deploy/Dockerfile`, add a persistent disk
   mounted at `/data` (disks need a paid instance), health check path `/api/health`.
-- **Railway:** New service from the repo, set `RAILWAY_DOCKERFILE_PATH=deploy/Dockerfile`, add a volume at `/data`.
+- **Railway:** New service from the repo, set `RAILWAY_DOCKERFILE_PATH=deploy/Dockerfile`, add a volume at `/data`,
+  and set `RAILWAY_RUN_UID=0` (Railway mounts volumes as root, and the image runs as a non-root user).
 - **Fly.io:** `fly launch --dockerfile deploy/Dockerfile --no-deploy`, `fly volumes create data --size 1`, mount it at
   `/data` in `fly.toml`, `fly secrets set GROQ_API_KEY=... AUDITGRAPH_API_KEY=...`, `fly deploy`.
 - **VM:** the `docker run` above behind a TLS reverse proxy (Caddy or nginx).
