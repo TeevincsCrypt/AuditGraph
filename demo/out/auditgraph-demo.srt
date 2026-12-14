@@ -1,207 +1,311 @@
 1
-00:00:00,800 --> 00:00:03,480
+00:00:00,800 --> 00:00:03,452
 Risk in a company rarely sits in one document.
 
 2
-00:00:03,480 --> 00:00:05,868
+00:00:03,452 --> 00:00:05,815
 It hides in the connections between them:
 
 3
-00:00:05,868 --> 00:00:09,654
+00:00:05,815 --> 00:00:09,562
 who owns whom, who sits on which board, and where the money goes.
 
 4
-00:00:09,654 --> 00:00:10,761
+00:00:09,562 --> 00:00:10,657
 This is AuditGraph.
 
 5
-00:00:11,464 --> 00:00:15,524
+00:00:11,358 --> 00:00:15,465
 AuditGraph reads filings, registry extracts and transaction records.
 
 6
-00:00:15,524 --> 00:00:20,062
+00:00:15,465 --> 00:00:20,055
 SelfGraph turns the text into entities and relationships, and HydraDB stores
 
 7
-00:00:20,062 --> 00:00:23,585
+00:00:20,055 --> 00:00:23,618
 them as a knowledge graph we can walk, question and rewind.
 
 8
-00:00:24,287 --> 00:00:25,582
+00:00:24,320 --> 00:00:25,644
 And we test the claim.
 
 9
-00:00:25,582 --> 00:00:29,995
+00:00:25,644 --> 00:00:30,155
 On FinanceBench, a public benchmark of 150 questions over real SEC filings,
 
 10
-00:00:29,995 --> 00:00:34,702
+00:00:30,155 --> 00:00:34,968
 graph retrieval finds the gold evidence pages 65 percent of the time, against 26
 
 11
-00:00:34,702 --> 00:00:37,232
+00:00:34,968 --> 00:00:37,555
 percent for vector search on the same text.
 
 12
-00:00:37,936 --> 00:00:39,649
-And it is free to use.
+00:00:38,260 --> 00:00:41,502
+It is free to use, and you can bring your own documents.
 
 13
-00:00:39,649 --> 00:00:41,129
+00:00:41,502 --> 00:00:42,602
 Let's open the app.
 
 14
-00:00:41,481 --> 00:00:43,945
-The overview shows what needs attention.
+00:00:43,017 --> 00:00:45,376
+The app opens on a shared demo workspace:
 
 15
-00:00:43,945 --> 00:00:46,840
-Everything in this demo workspace is fictional.
+00:00:45,376 --> 00:00:49,001
+a fictional company network that anyone can explore, read-only.
 
 16
-00:00:46,840 --> 00:00:51,768
-Rules that run on the graph found 32 risk leads, 9 of them high severity, across
+00:00:49,001 --> 00:00:52,108
+To work on my own documents, I switch to My workspace.
 
 17
-00:00:51,768 --> 00:00:53,370
-14 companies and 6 people.
+00:00:52,346 --> 00:00:56,725
+AuditGraph creates a private workspace, with its own graph in HydraDB and a key
 
 18
-00:00:54,073 --> 00:00:57,130
-Each lead is a starting point for review, not a verdict.
+00:00:56,725 --> 00:00:58,222
+that stays in this browser.
 
 19
-00:00:57,130 --> 00:01:01,442
-Money movements come straight from the graph, and every lead traces back to its
+00:00:58,222 --> 00:01:00,106
+It starts empty, with three steps:
 
 20
-00:01:01,442 --> 00:01:01,933
-evidence.
+00:01:00,106 --> 00:01:03,155
+upload evidence, ask the investigator, and open a case.
 
 21
-00:01:02,635 --> 00:01:04,938
-Documents come in through Data Sources.
+00:01:04,155 --> 00:01:04,749
+Step one:
 
 22
-00:01:04,938 --> 00:01:09,604
-Each file is validated, its text is extracted, SelfGraph pulls out the entities
+00:01:04,749 --> 00:01:05,805
+upload evidence.
 
 23
-00:01:09,604 --> 00:01:12,911
-and relationships, and the result is written to HydraDB.
+00:01:05,805 --> 00:01:10,227
+Data Sources takes PDF and text filings, and CSV or JSON registers.
 
 24
-00:01:12,911 --> 00:01:14,210
-Every stage is logged.
+00:01:10,227 --> 00:01:14,914
+For this walkthrough I'll use a set of fictional filings about Meridian
 
 25
-00:01:14,913 --> 00:01:17,713
-In the Graph Explorer, I focus on Meridian Holdings.
+00:01:14,914 --> 00:01:17,356
+Holdings, so nothing you see is real.
 
 26
-00:01:17,713 --> 00:01:22,020
-Companies, people, bank accounts and filings are nodes, and every edge keeps the
+00:01:18,063 --> 00:01:20,479
+First, a company registry extract, as a CSV.
 
 27
-00:01:22,020 --> 00:01:24,120
-document and the sentence it came from.
+00:01:20,479 --> 00:01:23,169
+Structured registers don't need a language model:
 
 28
-00:01:24,821 --> 00:01:28,731
-Path discovery asks HydraDB for real routes between two entities.
+00:01:23,169 --> 00:01:27,397
+each row maps straight to typed facts, such as where a company is registered.
 
 29
-00:01:28,731 --> 00:01:31,739
-Viktor Hale reaches Meridian Holdings in two hops:
+00:01:28,100 --> 00:01:30,355
+Next, Meridian's 2024 annual report.
 
 30
-00:01:31,739 --> 00:01:36,310
-he is the beneficial owner of Bastion Capital Partners, which bought Corvane
+00:01:30,355 --> 00:01:35,366
+This is narrative text, so SelfGraph reads it with a language model and extracts
 
 31
-00:01:36,310 --> 00:01:38,717
-Logistics from Meridian for £58 million.
+00:01:35,366 --> 00:01:38,874
+the companies, people, stakes and payments it describes.
 
 32
-00:01:38,717 --> 00:01:42,747
-Meridian's annual report calls that buyer an unrelated third party.
+00:01:39,575 --> 00:01:41,924
+The other six files go in the same way:
 
 33
-00:01:43,453 --> 00:01:46,580
-Facts change, and AuditGraph keeps every version.
+00:01:41,924 --> 00:01:46,743
+ownership records, the officers register, bank transfers, and three filings from
 
 34
-00:01:46,580 --> 00:01:51,686
-Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in
+00:01:46,743 --> 00:01:47,044
+2025.
 
 35
-00:01:51,686 --> 00:01:55,260
-Meridian Holdings restated from 22 percent to 9 percent.
+00:01:47,044 --> 00:01:50,779
+I add them in date order, so newer facts supersede older ones.
 
 36
-00:01:55,964 --> 00:01:57,924
-Now a question in plain English:
+00:01:52,022 --> 00:01:54,551
+Every file passes through the same stages:
 
 37
-00:01:57,924 --> 00:02:00,986
-how is Viktor Hale connected to Meridian Holdings?
+00:01:54,551 --> 00:01:59,247
+validation, text extraction, entity extraction, entity resolution, and writing
 
 38
-00:02:00,986 --> 00:02:05,885
-The AI investigator retrieves real paths from HydraDB and answers only from that
+00:01:59,247 --> 00:02:01,956
+to HydraDB, keeping the source of every fact.
 
 39
-00:02:05,885 --> 00:02:06,436
-evidence.
+00:02:01,956 --> 00:02:04,003
+Uncertain extractions are flagged.
 
 40
-00:02:06,838 --> 00:02:10,878
-Each claim cites a graph fact, and each fact links back to its source document.
+00:02:04,720 --> 00:02:07,770
+Processing took a few minutes, so we've skipped ahead.
 
 41
-00:02:10,878 --> 00:02:14,048
-When the evidence isn't there, it says so instead of guessing.
+00:02:07,770 --> 00:02:12,176
+All eight files are in, and each one shows how many entities and relationships
 
 42
-00:02:14,750 --> 00:02:18,253
-The Benchmarks page documents the method and every number.
+00:02:12,176 --> 00:02:12,684
+it added.
 
 43
-00:02:18,253 --> 00:02:22,965
-Both systems get the same documents, the same chunks, the same embedding model
+00:02:13,384 --> 00:02:16,838
+Back on the overview, my workspace has a graph of its own.
 
 44
-00:02:22,965 --> 00:02:24,535
-and the same answer model.
+00:02:16,838 --> 00:02:19,756
+Rules that run on it flag risk leads by severity:
 
 45
-00:02:24,535 --> 00:02:28,944
-On the 43 questions answered so far, graph answers were judged correct 40
+00:02:19,756 --> 00:02:22,913
+shared directors, circular payments, related parties.
 
 46
-00:02:28,944 --> 00:02:32,387
-percent of the time, against 9 percent for vector search.
+00:02:22,913 --> 00:02:26,248
+Each lead is a starting point for review, not a verdict.
 
 47
-00:02:32,387 --> 00:02:34,441
-The full run is still in progress.
+00:02:26,948 --> 00:02:29,804
+In the Graph Explorer, I focus on Meridian Holdings.
 
 48
-00:02:35,142 --> 00:02:39,982
-Findings export as a PDF report, with every source attached, ready for the
+00:02:29,804 --> 00:02:34,198
+Companies, people, bank accounts and filings are nodes, and every edge keeps the
 
 49
-00:02:39,982 --> 00:02:41,028
-compliance file.
+00:02:34,198 --> 00:02:36,340
+document and the sentence it came from.
 
 50
-00:02:41,730 --> 00:02:44,997
-AuditGraph, built on HydraDB and SelfGraph.
+00:02:37,041 --> 00:02:41,294
+Path discovery asks HydraDB for real routes between two entities.
 
 51
-00:02:44,997 --> 00:02:46,364
-Connect the facts.
+00:02:41,294 --> 00:02:44,565
+Viktor Hale reaches Meridian Holdings in two hops.
 
 52
-00:02:46,364 --> 00:02:47,732
+00:02:44,565 --> 00:02:45,350
+Behind them:
+
+53
+00:02:45,350 --> 00:02:50,454
+he owns Bastion Capital Partners, which bought Corvane Logistics from Meridian
+
+54
+00:02:50,454 --> 00:02:54,445
+for £58 million, and in April 2025 he joined Corvane's board.
+
+55
+00:02:54,445 --> 00:02:58,763
+Meridian's annual report calls the buyer an unrelated third party.
+
+56
+00:02:59,471 --> 00:03:02,537
+Facts change, and AuditGraph keeps every version.
+
+57
+00:03:02,537 --> 00:03:07,542
+Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in
+
+58
+00:03:07,542 --> 00:03:11,046
+Meridian Holdings restated from 22 percent to 9 percent.
+
+59
+00:03:11,747 --> 00:03:12,346
+Step two:
+
+60
+00:03:12,346 --> 00:03:14,944
+ask the investigator, in plain English.
+
+61
+00:03:14,944 --> 00:03:18,274
+How is Viktor Hale connected to Meridian Holdings?
+
+62
+00:03:18,274 --> 00:03:23,136
+It retrieves real paths from HydraDB and answers only from that evidence.
+
+63
+00:03:23,536 --> 00:03:27,543
+Each claim cites a graph fact, and each fact links back to its source document.
+
+64
+00:03:27,543 --> 00:03:30,688
+When the evidence isn't there, it says so instead of guessing.
+
+65
+00:03:31,388 --> 00:03:32,066
+Step three:
+
+66
+00:03:32,066 --> 00:03:32,805
+open a case.
+
+67
+00:03:32,805 --> 00:03:37,364
+I create an investigation, add the entities under review, and export a PDF
+
+68
+00:03:37,364 --> 00:03:42,046
+report with the risk leads and their sources, ready for the compliance file.
+
+69
+00:03:42,747 --> 00:03:46,188
+The Benchmarks page documents the method and every number.
+
+70
+00:03:46,188 --> 00:03:50,816
+Both systems get the same documents, the same chunks, the same embedding model
+
+71
+00:03:50,816 --> 00:03:52,359
+and the same answer model.
+
+72
+00:03:52,359 --> 00:03:56,690
+On the 43 questions answered so far, graph answers were judged correct 40
+
+73
+00:03:56,690 --> 00:04:00,072
+percent of the time, against 9 percent for vector search.
+
+74
+00:04:00,072 --> 00:04:02,089
+The full run is still in progress.
+
+75
+00:04:02,791 --> 00:04:06,455
+AuditGraph is free, and built on HydraDB and SelfGraph.
+
+76
+00:04:06,455 --> 00:04:11,051
+Explore the demo, or bring your own documents to a private workspace.
+
+77
+00:04:11,051 --> 00:04:12,250
+Connect the facts.
+
+78
+00:04:12,250 --> 00:04:13,449
 Uncover the risks.

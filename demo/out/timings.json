@@ -1,20 +1,36 @@
 {
   "starts": {
-    "hero": 1.779,
-    "how": 12.443,
-    "proof": 25.266,
-    "cta": 38.915,
-    "overview": 42.46,
-    "overview2": 55.052,
-    "sources": 63.614,
-    "graph": 75.892,
-    "path": 85.8,
-    "timeline": 104.432,
-    "ask": 116.943,
-    "answer": 127.817,
-    "bench": 135.729,
-    "report": 156.121,
-    "end": 162.709
+    "hero": 2.059,
+    "how": 12.617,
+    "proof": 25.579,
+    "cta": 39.519,
+    "demo": 44.276,
+    "mine": 53.605,
+    "upload_intro": 81.217,
+    "upload_csv": 95.125,
+    "upload_report": 105.162,
+    "upload_rest": 116.637,
+    "processing": 129.084,
+    "done": 235.709,
+    "overview": 244.373,
+    "graph": 257.937,
+    "path": 268.03,
+    "timeline": 290.46,
+    "ask": 302.736,
+    "answer": 314.525,
+    "case": 322.377,
+    "bench": 333.736,
+    "end": 353.78
   },
-  "end": 170.714
+  "cuts": [
+    [
+      65.114,
+      80.917
+    ],
+    [
+      141.774,
+      235.701
+    ]
+  ],
+  "end": 366.442
 }

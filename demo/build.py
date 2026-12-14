@@ -278,17 +278,18 @@ def assemble() -> None:
     inputs = ["-i", str(OUT / "raw.webm"), "-i", str(OUT / "music.wav")]
     for s in segs:
         inputs += ["-i", str(OUT / "voice" / f"{s['id']}.wav")]
-    trims = [f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS[k{i}]" for i, (a, b) in enumerate(keep)]
-    concat = "".join(f"[k{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=1:a=0[cv]"
+    # One streaming select (not one trim per span, which makes ffmpeg buffer every frame in between).
+    expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in keep)
+    trims = [f"[0:v]fps=30,select='{expr}',setpts=N/30/TB[cv]"]
     delays = [f"[{i + 2}:a]aresample=48000,adelay={int(s['start'] * 1000)}:all=1[v{i}]" for i, s in enumerate(segs)]
     vmix = "".join(f"[v{i}]" for i in range(len(segs))) + f"amix=inputs={len(segs)}:normalize=0,volume=1.6[voice]"
-    fc = ";".join(trims + [concat] + delays + [
+    fc = ";".join(trims + delays + [
         vmix,
         "[voice]asplit=2[vo][sc]",
         f"[1:a]aresample=48000,atrim=0:{end:.3f},volume=0.22,afade=t=in:d=2,afade=t=out:st={max(0, end - 4):.3f}:d=4[m]",
         "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]",
         "[vo][md]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]",
-        "[cv]scale=1920:1080:flags=lanczos,fps=30,subtitles=" + str(OUT / "auditgraph-demo.srt").replace(":", r"\:")
+        "[cv]scale=1920:1080:flags=lanczos,subtitles=" + str(OUT / "auditgraph-demo.srt").replace(":", r"\:")
         + ":force_style='FontName=Inter,FontSize=11,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=4,"
           "Outline=0,Shadow=0,MarginV=22,Alignment=2'[v]",
     ])

@@ -179,7 +179,7 @@ const CURSOR = `
     await point(page.getByText("do not upload confidential or personal data"), 900);
     await wait(2200);
     for (const t of ["Upload evidence", "Ask the AI Investigator", "Open an investigation"]) {
-      await point(page.getByText(t, { exact: true }).first(), 700);
+      await point(page.getByText(t).first(), 700);
       await wait(900);
     }
   });
