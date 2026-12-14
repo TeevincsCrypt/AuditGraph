@@ -98,6 +98,9 @@ Deployment: the frontend goes on Vercel. The backend needs a persistent host bec
   `datasets/demo/README.md`.
 - **Benchmark** (namespace `financebench`) uses real public SEC filings from FinanceBench and is never mixed with demo
   data.
+- **Your own data** goes in a **private workspace** (sidebar → *My workspace*). It starts empty, has its own HydraDB
+  namespace and its own investigations, notes and history, and only the browser holding its key can open it. The demo
+  is read-only for visitors. Details in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#workspaces).
 
 ## Docs
 
@@ -112,6 +115,10 @@ Deployment: the frontend goes on Vercel. The backend needs a persistent host bec
 
 - LLM extraction can miss or mistype entities. The extraction warnings for each job are shown in Data Sources.
 - Risk indicators are leads for human review, not findings of wrongdoing.
+- The hosted version is a beta on a free LLM tier: private workspaces have document, size and daily-question limits,
+  narrative documents are sent to Groq for extraction, and there are no user accounts (a workspace key in the
+  browser is the only credential; lose it and the workspace cannot be reopened). Do not upload confidential or personal
+  data; self-host for that.
 - There are no customers, certifications or compliance attestations. AuditGraph is free to use; there are no paid plans.
 
 ## License and data

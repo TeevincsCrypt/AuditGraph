@@ -47,7 +47,8 @@ them on HydraDB's official channel.
 - ✅ Frontend on Vercel: https://auditgraph.vercel.app (landing) and `/overview` (app); after the light-theme redesign, `make e2e` against both public URLs passed 28/28 (adds landing-page checks)
 - ⛔ `GROQ_API_KEY` on Railway: only the user can add it. Until then the live demo holds the four structured files
   (registry, ownership, officers, transactions); the narrative filings and the investigator need the key
-- ✅ `AUDITGRAPH_API_KEY` set on the public backend (writes without it return 401)
+- ✅ `AUDITGRAPH_API_KEY` set on the public backend: the demo workspace is read-only for visitors (403)
+- ✅ Private workspaces for real users: own HydraDB namespace and records, token-protected, deletable, hosted-beta limits
 
 ## Go-to-market (50%)
 - ✅ `docs/GO_TO_MARKET.md` (segments, positioning, distribution, validation plan; AuditGraph is free; no invented traction)

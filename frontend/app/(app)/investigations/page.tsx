@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { EntityPicker } from "@/components/entity-picker";
+import { ReadOnlyNotice, useWorkspaceInfo } from "@/components/workspace";
 import { TypeIcon } from "@/components/entity-style";
 import { Badge, Button, Card, Empty, ErrorBox, Input, Loading, PageHeader, Select, Textarea } from "@/components/ui";
 import { api, download, post, type Answer, type Entity, type Investigation, type Job } from "@/lib/api";
@@ -22,6 +23,7 @@ function Investigations() {
   const router = useRouter();
   const id = params.get("id");
   const list = useApi<Investigation[]>("/api/investigations");
+  const ws = useWorkspaceInfo();
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,12 +41,12 @@ function Investigations() {
       <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
           <Card title="New investigation">
-            <div className="space-y-2">
+            {ws.info && !ws.canWrite ? <ReadOnlyNotice what="Create investigations, add notes and attach evidence" /> : <div className="space-y-2">
               <Input placeholder="Name, e.g. Meridian related-party review" value={name} onChange={(e) => setName(e.target.value)} className="w-full" maxLength={120} />
               <Textarea rows={3} placeholder="Scope and objective" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={4000} />
               <Button variant="primary" className="w-full" disabled={name.trim().length < 2} loading={busy} onClick={create}><Plus className="size-4" /> Create</Button>
               {err && <ErrorBox error={err} />}
-            </div>
+            </div>}
           </Card>
           <Card title={`Cases (${list.data?.length ?? "…"})`}>
             {list.loading && <Loading />}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { TypeIcon } from "@/components/entity-style";
-import { Badge, Card, Empty, ErrorBox, Input, Loading, PageHeader, Severity, SyntheticBanner, Table } from "@/components/ui";
+import { Badge, Card, Empty, ErrorBox, Input, Loading, PageHeader, Severity, Table } from "@/components/ui";
 import type { Entity, Indicator, Relation } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { fmtDate, propsText, relLabel } from "@/lib/utils";
@@ -23,13 +23,11 @@ function Corporate() {
   const router = useRouter();
   const id = params.get("id");
   const companies = useApi<Entity[]>("/api/entities?type=Company&limit=1000");
-  const health = useApi<{ demo_data: boolean }>("/api/health");
   const [q, setQ] = useState("");
   const list = useMemo(() => (companies.data || []).filter((c) => c.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.source_count - a.source_count || a.name.localeCompare(b.name)), [companies.data, q]);
   return (
     <div>
       <PageHeader title="Corporate Intelligence" description="Company profiles assembled from the graph: ownership structure, subsidiaries, board and officers (current and former), registered details, relationships and the risk leads that involve each company." />
-      {health.data?.demo_data && <SyntheticBanner />}
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <Card title={`Companies (${companies.data?.length ?? "…"})`} className="h-fit">
           <Input placeholder="Filter…" value={q} onChange={(e) => setQ(e.target.value)} className="mb-2 w-full" />

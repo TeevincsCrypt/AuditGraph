@@ -1,4 +1,6 @@
 // Thin client for the AuditGraph FastAPI backend. Every number the UI shows comes from these calls.
+import { getCreds, setCreds, workspaceHeaders, type WsCreds } from "./workspace";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export function apiKey(): string | null {
@@ -16,6 +18,7 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
   const headers = new Headers(init.headers);
   const key = apiKey();
   if (key) headers.set("X-API-Key", key);
+  for (const [k, v] of Object.entries(workspaceHeaders())) headers.set(k, v);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   let res: Response;
   try {
@@ -37,6 +40,34 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
 
 export const post = <T,>(path: string, body?: unknown) =>
   api<T>(path, { method: "POST", body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined });
+
+/** Create a private workspace, remember it in this browser, and make it the active one. */
+export async function createWorkspace(name = "My workspace"): Promise<WsCreds> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/workspaces`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }), cache: "no-store" });
+  } catch {
+    throw new ApiError(0, `Cannot reach the AuditGraph API at ${API_URL}.`);
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, body.detail || `${res.status} ${res.statusText}`);
+  const creds = { id: body.id, token: body.token, name: body.name };
+  setCreds(creds);
+  return creds;
+}
+
+/** Check a workspace key (id + token) against the API before storing it. */
+export async function openWorkspace(id: string, token: string): Promise<WsCreds> {
+  const res = await fetch(`${API_URL}/api/workspace`, { headers: { "X-Workspace": id, "X-Workspace-Token": token }, cache: "no-store" }).catch(() => null);
+  if (!res) throw new ApiError(0, `Cannot reach the AuditGraph API at ${API_URL}.`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, body.detail || "That workspace key was not accepted.");
+  const creds = { id, token, name: body.name };
+  setCreds(creds);
+  return creds;
+}
+
+export const hasWorkspace = () => !!getCreds();
 
 export async function download(path: string, filename: string) {
   const blob = await api<Blob>(path);

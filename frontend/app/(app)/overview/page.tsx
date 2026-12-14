@@ -3,7 +3,8 @@ import { AlertOctagon, AlertTriangle, ArrowLeftRight, ArrowRight, ArrowUpRight, 
 import Link from "next/link";
 import { useState } from "react";
 import { PairBars } from "@/components/charts";
-import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader, Severity, Stat, SyntheticBanner } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader, Severity, Stat } from "@/components/ui";
+import { useWorkspaceInfo } from "@/components/workspace";
 import { download, post, type Indicator, type Job } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { cn, fmtTs, titleCase } from "@/lib/utils";
@@ -28,6 +29,7 @@ export default function Overview() {
   const timeline = useApi<{ events: TimelineEvent[] }>("/api/timeline");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const { hasAdminKey } = useWorkspaceInfo();
   const s = stats.data;
 
   async function loadDemo() {
@@ -45,16 +47,18 @@ export default function Overview() {
           <Button onClick={() => download("/api/report.pdf", "auditgraph-overview.pdf")}><Download className="size-4" /> Overview report (PDF)</Button>
           <Link href="/investigations" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:bg-brand-strong"><Plus className="size-4" /> New investigation</Link>
         </>} />
-      {s?.demo_data && <SyntheticBanner />}
       {stats.error && <ErrorBox error={stats.error} onRetry={stats.reload} />}
       {stats.loading && !s && <Loading />}
-      {s && s.entities === 0 && (
+      {s && s.entities === 0 && !s.demo_data && <Onboarding s={s} />}
+      {s && s.entities === 0 && s.demo_data && (
         <Card className="mb-4"><Empty>
-          The graph is empty. <Button className="ml-2" variant="primary" size="sm" loading={busy} onClick={loadDemo}><Play className="size-3.5" /> Load fictional demo dataset</Button>
+          The demo graph is empty.{" "}
+          {hasAdminKey ? <Button className="ml-2" variant="primary" size="sm" loading={busy} onClick={loadDemo}><Play className="size-3.5" /> Load fictional demo dataset</Button>
+            : "A maintainer needs to load the fictional demo dataset."}
           {msg && <div className="mt-2 text-xs">{msg}</div>}
         </Empty></Card>
       )}
-      {s && (
+      {s && (s.entities > 0 || s.demo_data) && (
         <>
           <div className="grid gap-5 xl:grid-cols-12">
             <Hero s={s} />
@@ -173,7 +177,7 @@ function Hero({ s }: { s: Stats }) {
           <div className="relative flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.1em]"><span>HydraDB graph</span><Bot className="size-4" /></div>
           <div className="relative mt-4 text-[13px] font-medium">{s.entities} entities</div>
           <div className="relative text-[13px] font-medium">{s.relations} relationships</div>
-          <div className="relative mt-14 text-[11px] font-semibold text-white">{s.documents_processed} documents</div>
+          <div className="relative mt-14 text-[11px] font-semibold text-white">{s.documents_processed} {s.documents_processed === 1 ? "document" : "documents"}</div>
         </div>
       </div>
       <nav className="grid grid-cols-4 border-t border-[#23262b]">
@@ -275,5 +279,29 @@ function Transfers({ events }: { events: TimelineEvent[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** First run of a private workspace: what to upload and what happens to it. */
+function Onboarding({ s }: { s: Stats }) {
+  const pending = s.recent_jobs.filter((j) => j.status !== "completed" && j.status !== "failed").length;
+  const steps = [
+    { n: 1, title: "Upload evidence", body: "Annual reports, filings or board minutes (PDF, TXT, MD) and registers or bank exports (CSV, JSON). SelfGraph turns them into a graph in your own HydraDB namespace.", href: "/data-sources", cta: "Go to Data Sources" },
+    { n: 2, title: "Ask the AI Investigator", body: "Questions about ownership, directors and money flows. Every answer shows its graph path and the source passages it relied on.", href: "/investigator", cta: "Open the investigator" },
+    { n: 3, title: "Open an investigation", body: "Group the entities under review, save answers and notes, and export a PDF case report.", href: "/investigations", cta: "New investigation" },
+  ];
+  return (
+    <Card className="mb-5" title="Your private workspace is empty" subtitle={pending ? `${pending} document(s) processing — the graph fills in as they finish.` : "Three steps to your first finding. Want to see it working first? Switch to Demo in the sidebar."}>
+      <ol className="grid gap-4 md:grid-cols-3">
+        {steps.map((st) => (
+          <li key={st.n} className="rounded-xl border border-line p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink"><span className="grid size-6 place-items-center rounded-full bg-brand text-xs">{st.n}</span>{st.title}</div>
+            <p className="mt-2 text-xs leading-relaxed text-ink-2">{st.body}</p>
+            <Link href={st.href} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">{st.cta} <ArrowRight className="size-3.5" /></Link>
+          </li>
+        ))}
+      </ol>
+      {s.documents_failed > 0 && <p className="mt-3 text-xs text-critical-ink">{s.documents_failed} upload(s) failed — see Data Sources for the reason.</p>}
+    </Card>
   );
 }

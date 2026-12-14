@@ -3,6 +3,7 @@ import { BarChart3, Bot, Building2, ChevronDown, Database, FileText, FolderSearc
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { WorkspaceBanner, WorkspaceSwitcher } from "@/components/workspace";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const GROUPS: (Group | Item)[] = [
   ] },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
+const NO_BANNER = ["/benchmarks"]; // the benchmark uses real SEC filings, not either workspace
 const isGroup = (g: Group | Item): g is Group => "items" in g;
 const NAV: Item[] = GROUPS.flatMap((g) => (isGroup(g) ? g.items : [g]));
 const BADGE_TITLE: Record<keyof Counts, string> = { high_risk: "high-severity risk leads", active_investigations: "active investigations", documents_failed: "failed documents" };
@@ -53,10 +55,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-night text-white md:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-7 pb-8 pt-8" title="AuditGraph home">
+        <Link href="/" className="flex items-center gap-2.5 px-7 pb-6 pt-8" title="AuditGraph home">
           <Logo size={26} />
           <span className="text-[15px] font-semibold tracking-[0.12em]">AUDITGRAPH</span>
         </Link>
+        <WorkspaceSwitcher />
         <nav className="flex-1 space-y-1 overflow-y-auto px-4">
           {GROUPS.map((g) => {
             if (!isGroup(g)) return <NavLink key={g.href} item={g} active={path.startsWith(g.href)} />;
@@ -106,7 +109,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav path={path} />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 md:px-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 md:px-10">
+          {!NO_BANNER.some((p) => path.startsWith(p)) && <WorkspaceBanner />}
+          {children}
+        </main>
       </div>
     </div>
   );
@@ -125,7 +131,8 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
 function MobileNav({ path }: { path: string }) {
   return (
     <div className="bg-night md:hidden">
-      <Link href="/" className="flex items-center gap-2 px-4 pt-3 text-sm font-semibold tracking-[0.12em] text-white"><Logo size={22} /> AUDITGRAPH</Link>
+      <Link href="/" className="flex items-center gap-2 px-4 pb-3 pt-3 text-sm font-semibold tracking-[0.12em] text-white"><Logo size={22} /> AUDITGRAPH</Link>
+      <WorkspaceSwitcher />
       <div className="flex gap-1 overflow-x-auto px-2 py-2">
         {NAV.map(({ href, label }) => (
           <Link key={href} href={href} className={cn("whitespace-nowrap rounded-lg px-2.5 py-1 text-xs", path.startsWith(href) ? "bg-night-3 text-white" : "text-[#a7acb3]")}>{label}</Link>

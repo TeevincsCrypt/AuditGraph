@@ -1,7 +1,8 @@
 "use client";
 import { CheckCircle2, Circle, Loader2, RefreshCw, Upload, XCircle } from "lucide-react";
 import { useRef, useState } from "react";
-import { Badge, Button, Card, Empty, ErrorBox, Input, Loading, PageHeader, Select, SyntheticBanner } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorBox, Input, Loading, PageHeader, Select } from "@/components/ui";
+import { ReadOnlyNotice, useWorkspaceInfo } from "@/components/workspace";
 import { post, type Investigation, type Job } from "@/lib/api";
 import { useApi, usePoll } from "@/lib/hooks";
 import { fmtTs } from "@/lib/utils";
@@ -13,7 +14,8 @@ const DONE = new Set(["completed", "failed"]);
 export default function DataSources() {
   const jobs = useApi<Job[]>("/api/jobs");
   const invs = useApi<Investigation[]>("/api/investigations");
-  const health = useApi<{ demo_data: boolean }>("/api/health");
+  const ws = useWorkspaceInfo();
+  const lim = ws.info?.limits;
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [inv, setInv] = useState("");
@@ -46,10 +48,10 @@ export default function DataSources() {
   return (
     <div>
       <PageHeader title="Data Sources" description="Upload filings and registers. Narrative documents (PDF, TXT) go through SelfGraph's LLM extraction with the AuditGraph financial ontology; structured registers (CSV, JSON) are mapped to typed facts directly. Everything is written to HydraDB with source evidence." />
-      {health.data?.demo_data && <SyntheticBanner />}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Upload a document" subtitle="PDF, TXT, MD, CSV or JSON · max 15 MB">
-          <div className="space-y-3">
+        <Card title="Upload a document" subtitle={lim ? `PDF, TXT, MD, CSV or JSON · max ${lim.max_upload_mb} MB · ${lim.documents.used} of ${lim.documents.max} documents used`
+          : "PDF, TXT, MD, CSV or JSON · max 15 MB"}>
+          {ws.info && !ws.canWrite ? <ReadOnlyNotice what="Upload filings, registers and transaction exports" /> : <><div className="space-y-3">
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-line-strong px-3 py-6 text-center text-sm text-ink-2 hover:border-accent"
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }}>
               <Upload className="mb-1 size-5 text-accent" />
@@ -62,15 +64,17 @@ export default function DataSources() {
               <Select value={inv} onChange={(e) => setInv(e.target.value)} className="w-full"><option value="">—</option>{(invs.data || []).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</Select></div>
             <Button variant="primary" className="w-full" disabled={!file} loading={busy} onClick={upload}>Ingest into HydraDB</Button>
             {err && <ErrorBox error={err} />}
+            {lim && <p className="text-[11px] leading-relaxed text-ink-3">Narrative documents are sent to Groq for LLM extraction (up to {lim.max_extract_chars.toLocaleString()} characters each).
+              CSV and JSON registers are mapped to facts directly, with no LLM. Do not upload confidential or personal data to this hosted beta.</p>}
           </div>
-          <div className="mt-5 border-t border-line pt-4">
+          {ws.info?.demo && <div className="mt-5 border-t border-line pt-4">
             <div className="mb-2 text-xs text-ink-2">Fictional demo dataset (8 files: 4 narrative filings, 4 registers)</div>
             <div className="flex gap-2">
               <Button size="sm" loading={demoBusy} onClick={() => demo(false)}>Load demo</Button>
               <Button size="sm" variant="danger" loading={demoBusy} onClick={() => demo(true)}>Reset & reload demo</Button>
             </div>
             {demoMsg && <div className="mt-2 text-xs text-ink-2">{demoMsg}</div>}
-          </div>
+          </div>}</>}
         </Card>
         <Card title="Processing history" className="lg:col-span-2" action={<Button size="sm" variant="ghost" onClick={jobs.reload}><RefreshCw className="size-3.5" /> Refresh</Button>}>
           {jobs.loading && !jobs.data && <Loading />}

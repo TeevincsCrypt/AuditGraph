@@ -210,8 +210,12 @@ async def _ingest_text(graph, p: Parsed, source_id: str, job_id: str, event_time
             "merges": len(res.merges), "tiers": res.tiers, "warnings": [f"{w.code}: {w.message}" for w in res.warnings][:30]}
 
 
+class TooLarge(Exception):
+    pass
+
+
 async def run_ingestion(job_id: str, kind: str, data: bytes, filename: str, namespace: str | None = None,
-                        event_time: str | None = None) -> None:
+                        event_time: str | None = None, max_chars: int | None = None) -> None:
     source_id = re.sub(r"[^A-Za-z0-9._-]+", "_", filename)
     try:
         state.set_job_stage(job_id, "validating")
@@ -219,6 +223,10 @@ async def run_ingestion(job_id: str, kind: str, data: bytes, filename: str, name
         p = await asyncio.to_thread(parse, kind, data)
         state.set_job_stage(job_id, "extracting", f"{len(p.text):,} characters" + (f", {p.pages} pages" if p.pages else ""))
         structured = detect_structured(p) if p.records else None
+        if not structured and max_chars and len(p.text) > max_chars:
+            raise TooLarge(f"This document has {len(p.text):,} characters of text; the hosted beta sends at most "
+                           f"{max_chars:,} per document to LLM extraction (one shared free quota). Split it into smaller "
+                           "files, or self-host AuditGraph to remove the limit.")
         async with open_graph(namespace, use_llm=not structured) as graph:
             if structured:
                 result = await _ingest_structured(graph, structured, p, source_id, job_id)

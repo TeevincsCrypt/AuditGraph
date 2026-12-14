@@ -53,6 +53,11 @@ class Settings:
     cors_origins: tuple[str, ...] = tuple(
         o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()
     )
+    # Hosted-beta limits for private user workspaces (they share one LLM quota). The demo workspace is read-only.
+    max_workspace_docs: int = int(os.getenv("MAX_WORKSPACE_DOCS", "20"))
+    max_workspace_investigations: int = int(os.getenv("MAX_WORKSPACE_INVESTIGATIONS", "50"))
+    max_extract_chars: int = int(os.getenv("MAX_EXTRACT_CHARS", "80000"))  # per narrative document sent to LLM extraction
+    workspaces_per_ip_per_day: int = int(os.getenv("WORKSPACES_PER_IP_PER_DAY", "5"))
     data_dir: Path = Path(os.getenv("AUDITGRAPH_DATA_DIR", ROOT / "backend" / "data"))
 
 

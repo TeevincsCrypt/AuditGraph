@@ -2,7 +2,7 @@
 import { GitCompare } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EntityPicker } from "@/components/entity-picker";
-import { Badge, Button, Card, Empty, ErrorBox, Input, Loading, PageHeader, Select, SyntheticBanner } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorBox, Input, Loading, PageHeader, Select } from "@/components/ui";
 import { api, type Entity, type Relation } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { fmtDate, propsText, relLabel } from "@/lib/utils";
@@ -19,7 +19,6 @@ export default function TimelinePage() {
   const [rtype, setRtype] = useState("");
   const all = useApi<Entity[]>("/api/entities?limit=1000");
   const tl = useApi<{ events: Ev[] }>(`/api/timeline${ent ? `?entity_id=${encodeURIComponent(ent)}` : ""}`);
-  const health = useApi<{ demo_data: boolean }>("/api/health");
   const [a, setA] = useState("2024-06-30");
   const [b, setB] = useState(new Date().toISOString().slice(0, 10));
   const [cmp, setCmp] = useState<Cmp | null>(null);
@@ -43,7 +42,6 @@ export default function TimelinePage() {
   return (
     <div>
       <PageHeader title="Timeline" description="Every relationship version SelfGraph has stored in HydraDB, ordered by effective date — including superseded and ended facts. Compare the graph as it stood on two dates." />
-      {health.data?.demo_data && <SyntheticBanner />}
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <div className="w-72"><label className="mb-1 block text-[11px] text-ink-2">Entity</label><EntityPicker entities={all.data || []} value={ent} onChange={setEnt} placeholder="All entities" /></div>
         <div><label className="mb-1 block text-[11px] text-ink-2">Event kind</label><Select value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All</option><option value="asserted">Asserted</option><option value="superseded">Superseded</option><option value="ended">Ended</option><option value="retired">Retired</option></Select></div>

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node CommonJS script, run outside Next */
 // Browser end-to-end smoke test against a running stack (API + web + HydraDB with the demo loaded).
+// The API must run with AUDITGRAPH_API_KEY set (as deployed), so the demo workspace is read-only for visitors.
 //   WEB_URL=http://localhost:3000 API_URL=http://localhost:8000 node e2e/smoke.cjs
 //   Behind a proxy, also set NODE_USE_ENV_PROXY=1 so Node's fetch uses HTTPS_PROXY.
 //   E2E_LLM=1 also asks the AI Investigator one question (uses Groq tokens).
@@ -81,6 +82,46 @@ if (process.env.E2E_LLM === "1") {
   for (const id of new Set(cites)) if (!(await page.locator(`[id="${id}"]`).count())) dangling.push(id);
   check("Answer contains citations", cites.length > 0, `${cites.length} citation links`);
   check("Every citation resolves to evidence on the page", dangling.length === 0, dangling.join(", "));
+}
+
+// Private workspace: the demo is read-only for visitors; a workspace made from the UI can write, stays isolated,
+// and is deleted at the end. Uses a tiny CSV register (mapped without the LLM), so it costs no Groq tokens.
+{
+  await page.goto(WEB + "/investigations", { waitUntil: "networkidle" });
+  await page.evaluate(() => { localStorage.removeItem("auditgraph.workspace"); localStorage.removeItem("auditgraph.active"); localStorage.removeItem("auditgraph.apiKey"); });
+  await page.reload({ waitUntil: "networkidle" });
+  check("Demo shows the read-only notice instead of a write form", await page.getByText("The demo workspace is shared and read-only").isVisible().catch(() => false));
+  const demoWrite = await fetch(API + "/api/investigations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "e2e probe" }) });
+  check("API refuses visitor writes to the demo", demoWrite.status === 403, `HTTP ${demoWrite.status}`);
+  await page.getByRole("button", { name: "Create my workspace" }).first().click();
+  await page.waitForFunction(() => localStorage.getItem("auditgraph.active") === "mine", null, { timeout: 15000 }).catch(() => {});
+  await page.waitForLoadState("networkidle");
+  const creds = JSON.parse(await page.evaluate(() => localStorage.getItem("auditgraph.workspace")) || "null");
+  check("UI creates a private workspace", !!creds?.id);
+  const H = creds ? { "X-Workspace": creds.id, "X-Workspace-Token": creds.token } : {};
+  const caseName = `e2e case ${Date.now()}`;
+  await page.getByPlaceholder(/Name, e.g./).fill(caseName);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  const created = await page.waitForURL(/id=inv_/, { timeout: 15000 }).then(() => true).catch(() => false);
+  check("Investigation can be created in the private workspace", created);
+  await visit("/data-sources", "Data Sources");
+  await page.setInputFiles("input[type=file]", { name: "e2e_officers.csv", mimeType: "text/csv",
+    buffer: Buffer.from("person,company,role,appointed\nE2E Test Person,E2E Test Holdings Ltd,Director,2024-01-01\n") });
+  await page.getByRole("button", { name: "Ingest into HydraDB" }).click();
+  let job = null;
+  for (let i = 0; i < 30 && !(job && ["completed", "failed"].includes(job.status)); i++) {
+    await page.waitForTimeout(2000);
+    job = (await (await fetch(API + "/api/jobs", { headers: H })).json())[0];
+  }
+  check("Upload is processed into the workspace graph", job?.status === "completed", job?.error || job?.status);
+  const mine = await (await fetch(API + "/api/stats", { headers: H })).json();
+  check("Workspace graph holds only its own data", mine.entities === 2 && mine.demo_data === false, `${mine.entities} entities`);
+  const demoInv = await (await fetch(API + "/api/investigations")).json();
+  check("Private investigation is not visible in the demo", !demoInv.some((i) => i.name === caseName));
+  const del = await fetch(API + "/api/workspace", { method: "DELETE", headers: H });
+  const gone = await fetch(API + "/api/stats", { headers: H });
+  check("Workspace deletes cleanly", del.ok && gone.status === 401);
+  await page.evaluate(() => { localStorage.removeItem("auditgraph.workspace"); localStorage.setItem("auditgraph.active", "demo"); });
 }
 
 await browser.close();
