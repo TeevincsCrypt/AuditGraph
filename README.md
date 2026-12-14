@@ -103,7 +103,7 @@ Deployment: the frontend goes on Vercel. The backend needs a persistent host bec
 
 - [`docs/HACKATHON_REQUIREMENTS.md`](docs/HACKATHON_REQUIREMENTS.md): requirement → implementation traceability
 - [`docs/TECHNICAL_RESEARCH.md`](docs/TECHNICAL_RESEARCH.md): HydraDB and SelfGraph findings, decisions, limitations
-- [`docs/GO_TO_MARKET.md`](docs/GO_TO_MARKET.md): market, positioning, proposed pricing
+- [`docs/GO_TO_MARKET.md`](docs/GO_TO_MARKET.md): market, positioning, distribution (AuditGraph is free to use)
 - [`docs/PITCH.md`](docs/PITCH.md), [`docs/X_ARTICLE_DRAFT.md`](docs/X_ARTICLE_DRAFT.md) (draft, unpublished), [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md)
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): backend container + Vercel frontend, and what has been verified
 - [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md)
@@ -112,7 +112,7 @@ Deployment: the frontend goes on Vercel. The backend needs a persistent host bec
 
 - LLM extraction can miss or mistype entities. The extraction warnings for each job are shown in Data Sources.
 - Risk indicators are leads for human review, not findings of wrongdoing.
-- There are no customers, certifications or compliance attestations. Pricing in the GTM doc is proposed.
+- There are no customers, certifications or compliance attestations. AuditGraph is free to use; there are no paid plans.
 
 ## License and data
 

@@ -1,8 +1,9 @@
 # Demo video script (about 3 minutes)
 
-**Voice:** Nigerian / West African male voiceover, calm and confident. The voiceover has to be recorded by a person or
-a text-to-speech voice the team chooses. It has not been recorded yet.
-**Captions:** burn in the caption lines below (they match the narration, shortened for reading).
+**Voice:** recorded by a person: a Nigerian / West African male narrator, calm and confident, natural accent, unhurried
+(about 140 words per minute). It has not been recorded yet. See "Recording guide" below.
+**Captions:** burn in the caption lines below (they match the narration, shortened for reading). The same lines, with
+timings, are in `docs/demo_captions.srt` for the video editor; adjust the timings to the final recording.
 **Data:** the Meridian / Halden / Greyline companies are synthetic and fictional. Keep the "Synthetic demo data"
 banner visible. Benchmark figures are on screen only on the Benchmarks page and come from the committed result files.
 
@@ -20,3 +21,18 @@ banner visible. Benchmark figures are on screen only on the Benchmarks page and 
 
 After the full LLM run, add one line to the 2:10 segment with the answer-accuracy result from `BENCHMARK_RESULTS.md`,
 whatever it shows.
+
+## Recording guide (for the narrator)
+
+1. **Read the Narration column only**, one row per take. Leave a 2-second pause between rows so the editor can cut
+   cleanly. Each row should take roughly as long as its time slot; slower is fine, the screen recording can stretch.
+2. **Room:** a small, quiet room with soft furnishings (a wardrobe full of clothes works well). Fans and AC off, phone
+   on silent.
+3. **Mic:** a USB or lapel mic 15–20 cm from the mouth, slightly off-axis. A recent phone's voice-memo app is
+   acceptable if held at the same distance.
+4. **Format:** WAV or high-quality M4A, 48 kHz, mono. Record 10 seconds of silence at the start for noise removal.
+5. **Pronunciation:** "HydraDB" = *HY-druh dee-bee*; "SelfGraph" = *self graph*; "FinanceBench" = *finance bench*;
+   "RAG" = *rag* (one word); "KYB" = *K-Y-B*.
+6. **Numbers:** read them exactly as written in the script. If the benchmark segment is updated after the full run,
+   record that row again from the updated text.
+7. Send the raw takes; editing, captions and music are done afterwards.

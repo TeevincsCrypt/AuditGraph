@@ -42,14 +42,13 @@ embedder, same k = 5, same answer LLM, same judge. The only difference is how pa
 
 Answer accuracy, cost and latency per question: ⟨run⟩.
 
-## Who pays first
+## Who it is for first
 Compliance, KYB and onboarding teams at African and UK fintechs and payment companies: they screen many corporate
 counterparties, regulators expect beneficial-ownership checks, and they do it today with spreadsheets and PDFs.
 Next: audit and advisory firms, then banks' financial-crime teams.
 
-## Business model (proposed, not yet validated with customers)
-Starter $49 per user per month · Professional $199 per user per month (3-seat minimum) · Enterprise custom
-(private HydraDB deployment, SSO, data residency). Details and risks: `docs/GO_TO_MARKET.md`.
+## Pricing
+AuditGraph is free to use. There are no paid plans. Go-to-market plan and risks: `docs/GO_TO_MARKET.md`.
 
 ## Honest status
 - Working: ingestion, graph, risk rules, investigator with cited paths, time travel, reports, benchmark harness.

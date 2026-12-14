@@ -1,22 +1,16 @@
-import { ArrowRight, Bot, CheckCircle2, FileSearch, GitBranch, Network, Quote, ShieldAlert } from "lucide-react";
+import { ArrowRight, Bot, FileSearch, GitBranch, Network, Quote, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { LandingProof, LandingStatus } from "@/components/landing-live";
 import { Logo } from "@/components/shell";
 
 // Marketing page. Every benchmark figure on it is fetched from the API at view time (components/landing-live.tsx);
-// nothing here is a hardcoded result. Prices are the *proposed* tiers from docs/GO_TO_MARKET.md.
+// nothing here is a hardcoded result. AuditGraph is free to use; there are no paid plans.
 
 const STEPS = [
   { icon: FileSearch, title: "Ingest filings", body: "Upload annual reports, registry extracts, bank-transfer CSVs and news. Files are validated, size-limited and parsed server-side." },
   { icon: GitBranch, title: "SelfGraph extracts the graph", body: "Text becomes typed entities and relationships (ownership, directorships, payments, filings), each one tied to the sentence it came from." },
   { icon: Network, title: "HydraDB stores and traverses it", body: "Multi-hop questions become graph walks: who owns whom, which accounts move money between related parties, what changed and when." },
   { icon: Bot, title: "Answers show their path", body: "The AI investigator answers only from retrieved evidence, shows the graph path it used and links every claim to a source." },
-];
-
-const PRICING = [
-  { name: "Starter", price: "$49", unit: "/ user / month", for: "Individual analysts, journalists, small firms", items: ["1 workspace", "Up to 500 documents / month", "AI investigator and PDF reports", "Community support"] },
-  { name: "Professional", price: "$199", unit: "/ user / month, min. 3 seats", for: "Compliance and audit teams", items: ["Unlimited investigations", "5,000 documents / month", "Shared cases, notes and API access", "Data-source connectors, priority support"], featured: true },
-  { name: "Enterprise", price: "Custom", unit: "annual", for: "Banks and large audit networks", items: ["Private deployment with customer-hosted HydraDB", "SSO/SAML and audit logs", "Custom ontologies and risk rules", "SLAs and on-prem model choice"] },
 ];
 
 export default function Landing() {
@@ -28,7 +22,6 @@ export default function Landing() {
           <nav className="hidden gap-5 text-sm font-medium text-ink-2 md:flex">
             <a href="#how" className="hover:text-ink">How it works</a>
             <a href="#proof" className="hover:text-ink">Benchmark</a>
-            <a href="#pricing" className="hover:text-ink">Pricing</a>
             <a href="https://github.com/TeevincsCrypt/AuditGraph" className="hover:text-ink">GitHub</a>
           </nav>
           <Link href="/overview" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl bg-night px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-night-3">
@@ -85,30 +78,11 @@ export default function Landing() {
           <LandingProof />
         </section>
 
-        <section id="pricing" className="scroll-mt-20 py-12">
-          <SectionTitle kicker="Pricing" title="Proposed plans" body="Proposed prices for discussion with design partners. They are not validated and there are no paying customers yet." />
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            {PRICING.map((p) => (
-              <div key={p.name} className={p.featured ? "rounded-2xl bg-night p-6 text-white shadow-card" : "rounded-2xl border border-line/70 bg-panel p-6 shadow-card"}>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold uppercase tracking-wider">{p.name}</h3>
-                  {p.featured && <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">For teams</span>}
-                </div>
-                <div className="mt-4 flex items-baseline gap-1.5"><span className="text-4xl font-semibold tracking-tight">{p.price}</span><span className={p.featured ? "text-xs text-[#b4b9c0]" : "text-xs text-ink-3"}>{p.unit}</span></div>
-                <p className={p.featured ? "mt-1 text-sm text-[#b4b9c0]" : "mt-1 text-sm text-ink-2"}>{p.for}</p>
-                <ul className="mt-5 space-y-2 text-sm">
-                  {p.items.map((it) => <li key={it} className="flex gap-2"><CheckCircle2 className={p.featured ? "mt-0.5 size-4 shrink-0 text-brand" : "mt-0.5 size-4 shrink-0 text-accent"} />{it}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <section className="py-12">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 sm:flex-row sm:items-center sm:p-10">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight text-ink">Open a case in the demo workspace</h2>
-              <p className="mt-2 max-w-xl text-ink/80">The demo uses a fictional company network, so you can test ownership chains, circular payments and director overlaps without real personal data.</p>
+              <p className="mt-2 max-w-xl text-ink/80">AuditGraph is free to use. The demo uses a fictional company network, so you can test ownership chains, circular payments and director overlaps without real personal data.</p>
             </div>
             <Link href="/overview" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-night px-6 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-night-3">
               Open the app <ArrowRight className="size-4" />

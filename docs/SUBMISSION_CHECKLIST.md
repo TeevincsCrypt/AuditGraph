@@ -18,11 +18,12 @@ them on HydraDB's official channel.
 - ✅ `make eval` runs the whole pipeline; no hand-entered numbers
 - ✅ Retrieval-only eval on all 150 questions, zero LLM tokens (`make eval-retrieval`): evidence-page recall@5
   26.3% (vector) vs 65.0% (graph); 3 graph fallbacks
-- ⛔ Pilot LLM run (30 questions, stratified, seed 13): paused at 31/60 answers when Groq's free-tier daily cap
-  (200K tokens/day on gpt-oss-120b) was reached. Partial rows are kept; `RESUME=1 EVAL_RUN_ID=pilot30b` continues it
-- ⛔ Full 150-question run → `BENCHMARK_RESULTS.md`: needs ~910K answer tokens, so Groq's paid Dev tier (the free
-  tier's 200K tokens/day would take ~5 days)
-- ⬜ Accuracy, cost per question and latency per question reported from that run
+- ✅ Earlier pilot on gpt-oss-120b (`benchmarks/outputs/pilot30b`) stopped at the daily cap; superseded by the
+  gpt-oss-20b run below and not reported as a result
+- 🟡 Full 150-question run `full-gptoss20b` on Groq's **free tier** (decided): about 33 questions per day before the
+  200K tokens/day cap pauses it; resumed daily with `RESUME=1 EVAL_RUN_ID=full-gptoss20b`. Day 1: 34 of 150 questions
+  (first 30 stratified), committed and labelled partial. Whatever is finished at the deadline is submitted as partial
+- 🟡 Accuracy, cost per question and latency per question reported from that run (partial so far)
 
 ## Product
 - ✅ Ingestion with stages and history (tested on 8 demo files through the API)
@@ -49,11 +50,12 @@ them on HydraDB's official channel.
 - ✅ `AUDITGRAPH_API_KEY` set on the public backend (writes without it return 401)
 
 ## Go-to-market (50%)
-- ✅ `docs/GO_TO_MARKET.md` (segments, positioning, proposed pricing, validation plan; no invented traction)
+- ✅ `docs/GO_TO_MARKET.md` (segments, positioning, distribution, validation plan; AuditGraph is free; no invented traction)
 - 🟡 Short pitch (`docs/PITCH.md`): written; LLM accuracy slot filled after the full run
-- 🟡 X article draft (`docs/X_ARTICLE_DRAFT.md`): written. **Do not publish without the user's approval.**
-- 🟡 Demo video script with captions (`docs/DEMO_VIDEO_SCRIPT.md`). ⛔ Recording and the Nigerian/African male
-  voiceover need a person or a chosen TTS voice; length per the organizer's rules, to be confirmed
+- 🟡 X article draft (`docs/X_ARTICLE_DRAFT.md`): written; stays a draft. **Not published; do not publish without the user's approval.**
+- 🟡 Demo video script with captions (`docs/DEMO_VIDEO_SCRIPT.md`, `docs/demo_captions.srt`). ⛔ Decided: the
+  Nigerian/African male voiceover is recorded by a person (recording guide in the script); not recorded yet; length per
+  the organizer's rules, to be confirmed
 
 ## Optional
 - ⬜ SelfGraph OSS contribution, only if reproducible on a minimal case (candidate: type-alias vs entity-alias prompt

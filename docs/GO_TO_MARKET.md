@@ -5,7 +5,7 @@
 > ownership, control and money flows to their sources in minutes rather than days.
 
 *Status: hackathon prototype. AuditGraph has **no customers, revenue, partnerships or certifications** yet. Everything
-below is a plan, and all prices are **proposed**.*
+below is a plan. AuditGraph itself is free to use.*
 
 ## 1. The problem
 
@@ -38,7 +38,7 @@ wrong year. Our benchmark measures that failure mode directly (see `BENCHMARK_RE
 
 ## 3. Target customers (initial segments)
 
-| Segment | Buyer / user | Trigger | Why they'd pay |
+| Segment | Buyer / user | Trigger | Why they'd adopt it |
 |---|---|---|---|
 | **Mid-size audit & advisory firms** | Forensic / audit partner; senior associates | Related-party and going-concern work at audit planning | Hours of manual network mapping per engagement; documentation standards require evidence |
 | **Compliance teams at fintechs, PSPs and digital banks** (Africa, UK, EU) | Head of Compliance / MLRO; KYB analysts | Onboarding and periodic review of business customers | KYB backlogs, beneficial-ownership checks, and regulator expectations of risk-based due diligence |
@@ -65,24 +65,20 @@ Competitive landscape (categories, not claims about specific vendors' features):
 
 AuditGraph sits between these: it reads your documents, builds a defensible graph, and stays lightweight.
 
-## 5. Pricing (proposed — not validated)
+## 5. Pricing
 
-| Tier | Proposed price | For | Includes |
-|---|---|---|---|
-| **Starter** | $49 / user / month | Individual analysts, journalists, small firms | 1 workspace, up to 500 documents/month, AI investigator, PDF reports, community support |
-| **Professional** | $199 / user / month (min. 3 seats) | Compliance and audit teams | Unlimited investigations, 5,000 documents/month, shared cases and notes, API access, data-source connectors, priority support |
-| **Enterprise** | Custom (annual) | Banks, large audit networks | Private deployment (customer-hosted HydraDB), SSO/SAML, audit logs, custom ontologies and risk rules, SLAs, model choice incl. on-prem LLMs |
+**AuditGraph is free to use.** There are no paid plans, seats or usage tiers.
 
-**Unit-economics hypothesis.** The benchmark measures answer cost per question (see `BENCHMARK_RESULTS.md`), and the
-graph adds no LLM tokens at query time. Ingestion cost is dominated by LLM extraction, roughly one LLM call per 512-token
-chunk. The pricing assumes most workload is querying, which is cheap. We will verify this with real usage data before
-committing to prices.
+**Running costs.** Whoever runs an instance pays for its hosting and LLM tokens. The benchmark measures answer cost per
+question (see `BENCHMARK_RESULTS.md`), and the graph adds no LLM tokens at query time. Ingestion cost is dominated by
+LLM extraction, roughly one LLM call per 512-token chunk. Querying is therefore cheap; ingesting large document sets is
+the main cost.
 
 ## 6. Distribution
 
-1. **Founder-led sales into the beachhead.** Run 20 discovery calls with compliance leads at fintechs and with forensic
-   partners, then offer 3 design-partner pilots: free for 60 days in exchange for feedback and a case study (only
-   published with permission).
+1. **Founder-led outreach into the beachhead.** Run 20 discovery calls with compliance leads at fintechs and with forensic
+   partners, then offer 3 design-partner pilots in exchange for feedback and a case study (only published with
+   permission).
 2. **Content that demonstrates the method.** The X article and demo video show a fictional case end to end. The open
    benchmark (`make eval`) gives anyone a way to verify our claims.
 3. **Open-source goodwill.** Contribute fixes upstream to SelfGraph, and publish the FinanceBench harness so others can
@@ -104,7 +100,7 @@ committing to prices.
 |---|---|---|
 | KYB analysts spend > 2 hours per complex entity mapping control | Time-motion interviews with 10 analysts | Median ≥ 2h |
 | Source-linked paths matter more than answer speed | Ranking exercise in discovery calls | Source/evidence ranked top-2 by ≥ 70% |
-| Teams will pay ≥ $199/user/month | Pricing questions + design-partner conversion | ≥ 2 of 3 pilots convert at or near list |
+| Teams adopt AuditGraph in their regular workflow | Weekly active use during design-partner pilots | ≥ 2 of 3 pilots still use it weekly after 60 days |
 | Extraction quality is good enough with human review | Pilot on customer documents with an analyst-approval step | ≥ 90% of facts approved without edits |
 
 ## 9. Risks

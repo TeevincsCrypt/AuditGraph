@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:12,000
+Risk hides in the connections.
+
+2
+00:00:12,000 --> 00:00:30,000
+SelfGraph → HydraDB, with evidence and dates
+
+3
+00:00:30,000 --> 00:00:50,000
+Every edge has a source
+
+4
+00:00:50,000 --> 00:01:10,000
+Time travel: 22% → 9% restated
+
+5
+00:01:10,000 --> 00:01:35,000
+7 graph risk rules, no guesswork
+
+6
+00:01:35,000 --> 00:02:10,000
+Answers cite graph paths and sources
+
+7
+00:02:10,000 --> 00:02:40,000
+FinanceBench: 65% vs 26% evidence recall
+
+8
+00:02:40,000 --> 00:02:55,000
+One-click evidence report
+
+9
+00:02:55,000 --> 00:03:05,000
+Connect the facts. Uncover the risks.
