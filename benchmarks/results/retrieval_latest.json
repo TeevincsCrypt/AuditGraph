@@ -9,7 +9,7 @@
       "doc_precision_at_k": 0.372,
       "evidence_page_recall_at_k": 0.2633,
       "any_gold_page_rate": 0.28,
-      "retrieval_seconds_mean": 0.0277,
+      "retrieval_seconds_mean": 0.0279,
       "fallbacks": 0,
       "page_recall_by_type": {
         "metrics-generated": 0.19,
@@ -22,7 +22,7 @@
       "doc_precision_at_k": 0.8773,
       "evidence_page_recall_at_k": 0.65,
       "any_gold_page_rate": 0.6533,
-      "retrieval_seconds_mean": 0.0749,
+      "retrieval_seconds_mean": 0.0829,
       "fallbacks": 3,
       "page_recall_by_type": {
         "metrics-generated": 0.94,
@@ -31,5 +31,5 @@
       }
     }
   },
-  "generated_at": "2026-12-13T12:40:18Z"
+  "generated_at": "2026-12-14T20:20:26Z"
 }

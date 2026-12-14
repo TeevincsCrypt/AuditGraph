@@ -84,7 +84,7 @@ EXTRACTION_INSTRUCTIONS: dict = {
         "executive roles (title property), CHAIR_OF / CEO_OF / CFO_OF for those specific roles (also add DIRECTOR_OF when the "
         "person is a board member), BENEFICIAL_OWNER_OF for ultimate/beneficial ownership, REGISTERED_IN for "
         "the jurisdiction of incorporation, TRANSFERRED_TO for payments between accounts or parties (amount and "
-        "currency properties), RELATED_PARTY_OF for disclosed related-party relationships, AUDITED_BY for auditors, "
+        "currency properties; write the amount as a full number, e.g. 'GBP 58 million' -> 58000000), RELATED_PARTY_OF for disclosed related-party relationships, AUDITED_BY for auditors, "
         "LENDS_TO for loans or guarantees. When a filing says a relationship ended or changed, extract the new "
         "relationship only. Never infer relationships that are not written."
     ),

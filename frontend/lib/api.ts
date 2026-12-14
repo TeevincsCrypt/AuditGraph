@@ -108,10 +108,11 @@ export type Answer = {
   key_findings: { finding: string; citations: string[] }[]; historical_context: string; confidence: string;
   confidence_reason: string; limitations: string[]; follow_up_questions: string[]; invalid_citations_removed: string[];
   entities: (Entity & { matched?: string; how?: string })[]; paths: GraphPath[]; facts: Relation[];
-  sources: { sid: string; source_id: string; chunk_id: string | null; text: string; score?: number }[];
+  sources: { sid: string; source_id: string; chunk_id: string | null; text: string; score?: number; routed?: boolean }[];
   subgraph: Graph; insufficient_evidence: boolean; timings: Record<string, number>; usage: Record<string, any>; model: string;
-  retrieval?: Record<string, unknown>;
+  retrieval?: { tiers?: unknown; reason?: unknown; filing_routes?: FilingRoute[] } | null;
 };
+export type FilingRoute = { company: string; company_name?: string; years: number[]; filings_available: string[]; filings_selected: string[]; sources: string[]; passages: string[] };
 export type Investigation = {
   id: string; name: string; description: string; status: string; entities: string[]; findings: Record<string, unknown>[];
   created_at: number; updated_at: number;

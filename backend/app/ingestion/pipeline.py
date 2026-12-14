@@ -197,14 +197,94 @@ def latest_date(kind: str, data: bytes) -> str:
     return guess_event_time(text) or "0000"
 
 
+_SCALE = {"thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "mn": 1e6, "billion": 1e9, "bn": 1e9, "b": 1e9}
+
+
+def scaled_amount(amount: Any, text: str) -> float | None:
+    """If the document writes this amount with a scale word ("GBP 58 million", "$1.2bn"), return the full number.
+
+    Extraction sometimes keeps only the leading figure. Only an unambiguous match (one scale for that figure) counts."""
+    try:
+        val = float(str(amount).replace(",", ""))
+    except ValueError:
+        return None
+    if val <= 0 or val >= 1e5:
+        return None
+    figs = {f"{val:g}", f"{val:,.0f}" if val.is_integer() else f"{val:g}", f"{val:.1f}", f"{val:.2f}"}
+    pat = "|".join(re.escape(f) for f in sorted(figs, key=len, reverse=True))
+    scales = {m.group(1).lower() for m in re.finditer(rf"(?<![\d.,])(?:{pat})\s*(thousand|million|billion|mn|bn|m|k|b)\b", text, re.I)}
+    if len(scales) != 1:
+        return None
+    return val * _SCALE[scales.pop()]
+
+
+DOC_TYPES = [(r"annual\s+(report|filing)|10-?k\b|accounts\s+for\s+the\s+year", "10k"), (r"10-?q\b|quarterly\s+report", "10q"),
+             (r"\b8-?k\b", "8k"), (r"earnings|press\s+release", "earnings")]
+
+
+def doc_type_of(filename: str, text: str) -> str:
+    probe = (filename.replace("_", " ") + " " + text[:600]).lower()
+    return next((t for pat, t in DOC_TYPES if re.search(pat, probe)), "other")
+
+
+def pick_issuer(text: str, companies: list) -> Any:
+    """The company a document is from: the one named earliest in its opening lines."""
+    from app.engine.filings import norm
+
+    head = norm(text[:600])
+    best = None
+    for e in companies:
+        for name in [e.name, *(getattr(e, "aliases", None) or [])]:
+            i = head.find(norm(name)) if len(name) > 2 else -1
+            if i >= 0 and (best is None or i < best[0]):
+                best = (i, e)
+    return best[1] if best else None
+
+
+async def _normalise_amounts(graph, res, text: str) -> int:
+    fixed = 0
+    for r in res.relations:
+        props = r.properties or {}
+        if "amount" not in props:
+            continue
+        full = scaled_amount(props["amount"], text)
+        if full is not None:
+            await graph.relations.update(r.id, set_properties={"amount": full, "amount_as_written": str(props["amount"])})
+            fixed += 1
+    return fixed
+
+
+async def _register_filing(graph, res, p: Parsed, source_id: str, et: str | None) -> dict | None:
+    """Record the upload as a Filing of its issuer (Company -FILED-> Filing, with the document as evidence), so the
+    retrieval engine can route questions about that company and period to this document (app.engine.filings)."""
+    issuer = pick_issuer(p.text, [e for e in res.entities if e.type == "Company"])
+    if not issuer:
+        return None
+    year = int(et[:4]) if et and et[:4].isdigit() else None
+    fid = "filing:" + re.sub(r"[^a-z0-9]+", "-", source_id.lower()).strip("-")
+    first_line = next((ln.strip() for ln in p.text.splitlines() if ln.strip()), source_id)[:300]
+    props = {k: v for k, v in {"doc_type": doc_type_of(source_id, p.text), "fiscal_year": year, "period_end": et,
+                                    "source_version": res.source_version}.items() if v}
+    await graph.insert.facts({
+        "entities": [{"id": issuer.id, "type": "Company", "name": issuer.name},
+                     {"id": fid, "type": "Filing", "name": source_id, "properties": props}],
+        "relations": [{"from_entity": issuer.id, "type": "FILED", "to_entity": fid, "event_time": et,
+                       "evidence": [{"source_id": source_id, "quote": first_line}]}]})
+    return {"filing": fid, "issuer": issuer.name, **props}
+
+
 async def _ingest_text(graph, p: Parsed, source_id: str, job_id: str, event_time: str | None) -> dict:
     state.set_job_stage(job_id, "processing", "SelfGraph LLM extraction (Groq) with the AuditGraph financial ontology")
     et = event_time or guess_event_time(p.text)
     res = await graph.insert.text(p.text, source_id=source_id, event_time=et, metadata={"kind": p.kind, "pages": p.pages},
                                   contradiction="llm")
     state.set_job_stage(job_id, "resolving_entities", f"{len(res.merges)} entity merges")
-    state.set_job_stage(job_id, "persisting", "facts and source chunks written to HydraDB")
+    amounts = await _normalise_amounts(graph, res, p.text)
+    filing = await _register_filing(graph, res, p, source_id, et)
+    state.set_job_stage(job_id, "persisting", "facts and source chunks written to HydraDB"
+                        + (f"; registered as a {filing['doc_type']} filing of {filing['issuer']}" if filing else ""))
     return {"mode": "llm_extraction", "event_time": et, "entities": len(res.entities), "relations": len(res.relations),
+            "filing": filing, "amounts_normalised": amounts,
             "entity_ids": [e.id for e in res.entities][:200],
             "relation_summaries": [f"{r.from_entity} -{r.type}-> {r.to_entity}" for r in res.relations][:200],
             "merges": len(res.merges), "tiers": res.tiers, "warnings": [f"{w.code}: {w.message}" for w in res.warnings][:30]}

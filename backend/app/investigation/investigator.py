@@ -21,6 +21,7 @@ import time
 from itertools import combinations
 
 from app.core.config import settings
+from app.engine.filings import best_window, filing_passages, rank_passages, route
 from app.graph.ontology import CONTROL_TYPES, PEOPLE_ROLE_TYPES
 from app.graph.service import ent_dict, rel_dict, relation_evidence
 from app.services.groq_client import GroqClient
@@ -178,6 +179,24 @@ async def investigate(graph, question: str, *, as_of: str | None = None) -> dict
         for e in ev:
             sources.append({"sid": None, "source_id": e["source_id"], "chunk_id": e["chunk_id"],
                             "text": (e.get("passage") or e.get("quote") or "")[:900], "supports": f["fid"]})
+    # 4b. filing routing (the retrieval engine shared with the FinanceBench benchmark, app.engine.filings): walk
+    # Company -FILED-> Filing in HydraDB to the document(s) the question's company and period point at, and put the
+    # best passages of those documents first.
+    routes = []
+    for comp in [e for e in entities if e.get("type") == "Company"][:2]:
+        rt = await route(graph, question, comp["id"])
+        if not rt["sources"]:
+            continue
+        picked = []
+        for src in rt["sources"][:2]:
+            sv = rt["source_versions"].get(src)
+            if sv:
+                picked += [{**c, "source_id": src} for c in rank_passages(question, await filing_passages(graph, sv), 2)]
+        rt["passages"] = [c["chunk_id"] for c in picked]
+        routes.append({**rt, "company_name": comp.get("name")})
+        sources[:0] = [{"sid": None, "source_id": c["source_id"], "chunk_id": c["chunk_id"], "text": best_window(question, c["text"]),
+                        "supports": None, "routed": True} for c in picked]
+    timings["filing_routing_s"] = round(time.perf_counter() - t3, 3)
     ret = None
     if entities:
         ret = await graph.retrieve(entity_ids=[e["id"] for e in entities][:5], numbered=True, budget_tokens=2200,
@@ -265,7 +284,9 @@ async def investigate(graph, question: str, *, as_of: str | None = None) -> dict
         "facts": [{**{k: v for k, v in f.items()}, "from_name": name.get(f["from"], f["from"]), "to_name": name.get(f["to"], f["to"])} for f in fact_list],
         "sources": sources, "subgraph": {"nodes": list(nodes.values()), "edges": edges},
         "insufficient_evidence": False, "timings": timings, "usage": usage, "model": settings.llm_model,
-        "retrieval": {"tiers": getattr(ret, "tiers", None), "reason": getattr(ret, "reason", None)} if ret else None,
+        "retrieval": {"tiers": getattr(ret, "tiers", None), "reason": getattr(ret, "reason", None),
+                      "filing_routes": [{k: r[k] for k in ("company", "company_name", "years", "filings_available",
+                                                            "filings_selected", "sources", "passages")} for r in routes]},
     }
 
 

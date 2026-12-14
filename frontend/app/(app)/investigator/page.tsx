@@ -146,6 +146,21 @@ function AnswerView({ a, onAsk }: { a: Answer; onAsk: (q: string) => void }) {
         <div className="mt-2 text-[11px] text-ink-3">Interpreted intent: {a.interpretation?.intent} · hops {a.interpretation?.hops} · relation focus {(a.interpretation?.relation_types || []).join(", ") || "any"}</div>
       </Card>
 
+      {(a.retrieval?.filing_routes?.length ?? 0) > 0 && (
+        <Card title={<span className="flex items-center gap-1.5"><FileText className="size-4 text-accent" /> Filing routing</span>}
+          subtitle="The same graph routing that beats vector RAG on FinanceBench: Company → FILED → Filing in HydraDB, chosen by the period and document type in the question">
+          <ul className="space-y-2 text-xs">
+            {a.retrieval!.filing_routes!.map((r) => (
+              <li key={r.company} className="rounded-md border border-line p-2">
+                <b>{r.company_name || r.company}</b> <span className="text-ink-3">filed {r.filings_available.length} document(s){r.years.length ? ` · question asks about ${r.years.join(", ")}` : ""}</span>
+                <div className="mt-1">→ routed to {r.filings_selected.map((f) => <Badge key={f} tone="accent" className="mr-1 font-mono">{f}</Badge>)}
+                  <span className="text-ink-3">· {r.passages.length} passage(s) from it put first in Sources</span></div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <Card title={<span className="flex items-center gap-1.5"><GitBranch className="size-4 text-accent" /> Graph paths ({a.paths.length})</span>} subtitle="Real traversals returned by SelfGraph over HydraDB">
         {a.paths.length === 0 ? <div className="text-xs text-ink-3">No multi-hop paths were needed or found.</div> : (
           <ol className="space-y-1.5">
@@ -183,7 +198,7 @@ function AnswerView({ a, onAsk }: { a: Answer; onAsk: (q: string) => void }) {
           <ul className="space-y-2">
             {a.sources.map((s) => (
               <li key={s.sid} id={`cite-${s.sid}`} className="rounded-md border border-line p-2 text-xs">
-                <div className="mb-1 flex items-center gap-1.5"><Badge tone="good" className="font-mono">{s.sid}</Badge><b>{s.source_id || "graph chunk"}</b>{s.chunk_id && <span className="truncate font-mono text-ink-3">{s.chunk_id}</span>}</div>
+                <div className="mb-1 flex items-center gap-1.5"><Badge tone="good" className="font-mono">{s.sid}</Badge><b>{s.source_id || "graph chunk"}</b>{s.routed && <Badge tone="accent">routed filing</Badge>}{s.chunk_id && <span className="truncate font-mono text-ink-3">{s.chunk_id}</span>}</div>
                 <p className="whitespace-pre-wrap text-ink-2">{s.text}</p>
               </li>
             ))}
