@@ -31,7 +31,9 @@ them on HydraDB's official channel.
   (render-tested against the live API with no console errors)
 - ✅ Demo dataset is fictional, labelled in every file and in the UI, and kept in a separate namespace
 - ✅ Unit tests (parsers, pipeline mapping, risk rules, scoring) and live HydraDB integration tests passing
-- 🟡 Investigator retest after the demo reload
+- ✅ One engine: the investigator runs the benchmark's filing routing (`backend/app/engine`) on uploads; verified on
+  the hosted demo after a forced reload (questions about 2024 vs 2025 route to the right annual report)
+- ✅ Scaled amounts stored as full numbers (GBP 58 million → 58000000), unit-tested and checked on a real ingest
 - ✅ Browser end-to-end smoke test (`make e2e`): every page renders with no uncaught errors or API 5xx, the graph
   draws HydraDB nodes, the PDF report downloads (23/23 passing locally; `E2E_LLM=1` adds an investigator question). It
   caught and we fixed a real Overview crash

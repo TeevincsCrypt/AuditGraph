@@ -18,6 +18,7 @@ Railway, Fly.io or any VM with Docker. Vercel and Netlify functions cannot run i
 | Backend image builds and runs; HydraDB starts inside it; `/api/health` reports it connected | ✅ locally (sandbox build variant that adds the sandbox's TLS CA) |
 | `X-API-Key` enforced on writes (401 without, 200 with) | ✅ locally |
 | Private workspaces: demo writes refused for visitors (403), a workspace created in the UI can create an investigation and ingest a document into its own HydraDB namespace, its data is invisible to the demo and other workspaces, delete drops the namespace (0 nodes left) | ✅ locally (pytest + `make e2e`, 38/38); ✅ public 2026-12-14: `make e2e` 38/38 against Vercel + Railway |
+| Filing routing (shared engine): uploads register Company → FILED → Filing; the investigator routes "auditor in 2024 vs 2025" to the right annual reports and shows the route | ✅ locally against HydraDB; ✅ public 2026-12-14 after a forced demo reload (all 8 jobs completed, 4 filings registered); public `make e2e` 38/38 |
 | All 8 demo files ingest through SelfGraph + Groq into the container's HydraDB | ✅ locally |
 | Data survives a container restart (volume on `/data`) | ✅ locally (50 entities, 8 jobs kept) |
 | Memory with the demo loaded | ~131 MiB (idle, after graph, risk and PDF requests) |

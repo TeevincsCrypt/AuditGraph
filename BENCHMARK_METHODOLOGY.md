@@ -47,11 +47,13 @@ stratified sample (seed 13) first, so any paused run has answered a representati
 
 ## 3. The two systems
 
-### Vector RAG (baseline) — `fbench/retrievers.py::VectorRAG`
+### Vector RAG (baseline) — `backend/app/engine/retrievers.py::VectorRAG`
 Embed the question, then run an **exact** cosine k-NN over **all** 21,768 chunk vectors (no approximate index, so no
 recall loss) and take the top 5. This is a standard, honest dense-RAG baseline, not a weakened one (rule 6).
 
-### Graph RAG (AuditGraph) — `fbench/retrievers.py::GraphRAG`
+### Graph RAG (AuditGraph) — `backend/app/engine/retrievers.py::GraphRAG`
+
+Both retrievers live in the product's `backend/app/engine/` (re-exported by `benchmarks/fbench/retrievers.py`). The filing routing (`app/engine/filings.py`: `route`, `select_filings`, `question_periods`) is the same code the hosted investigator runs on user uploads. Moving it there left the retrieval results unchanged (rerun 2026-12-14: gold evidence-page recall 65.0% graph vs 26.3% vector).
 The graph is built by `fbench/build_graph.py` through SelfGraph into HydraDB (namespace `financebench`):
 
 ```

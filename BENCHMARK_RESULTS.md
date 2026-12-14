@@ -43,7 +43,7 @@ Raw per-question rows: `benchmarks/outputs/full-gptoss20b/raw_outputs.jsonl`. Me
 
 ## Retrieval-only evaluation (all questions, zero LLM tokens)
 
-n = 150 · top-k 5 · generated 2026-12-13T12:40:18Z · `make eval-retrieval`
+n = 150 · top-k 5 · generated 2026-12-14T20:20:26Z · `make eval-retrieval`
 
 | Metric | Vector RAG (baseline) | AuditGraph Graph RAG (SelfGraph + HydraDB) |
 |---|---|---|
@@ -54,6 +54,6 @@ n = 150 · top-k 5 · generated 2026-12-13T12:40:18Z · `make eval-retrieval`
 | Page recall@k · domain-relevant | 18.0% | 55.0% |
 | Page recall@k · metrics-generated | 19.0% | 94.0% |
 | Page recall@k · novel-generated | 42.0% | 46.0% |
-| Mean retrieval time | 0.028s | 0.075s |
+| Mean retrieval time | 0.028s | 0.083s |
 | Fell back to the vector path | – | 3 |
 
