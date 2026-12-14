@@ -1,0 +1,5 @@
+# Regenerable intermediates; the final video, captions and timings are committed.
+out/raw.webm
+out/*.webm
+out/music.wav
+out/voice/

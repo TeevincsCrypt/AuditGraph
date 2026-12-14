@@ -68,7 +68,7 @@ export default function Overview() {
 
           <div className="mt-5 grid gap-5 xl:grid-cols-12">
             <Categories s={s} indicators={risk.data?.indicators ?? []} />
-            <Card title="Money movements" subtitle="Transfers recorded in the graph, newest first" className="xl:col-span-7"
+            <Card title="Money movements" subtitle="Bank transfers from transaction records, newest first" className="xl:col-span-7"
               action={<Link href="/timeline" className="text-xs font-semibold text-accent hover:underline">Timeline</Link>}>
               {timeline.loading && <Loading />}
               {timeline.error && <ErrorBox error={timeline.error} onRetry={timeline.reload} />}
@@ -256,7 +256,9 @@ function Categories({ s, indicators }: { s: Stats; indicators: Indicator[] }) {
 }
 
 function Transfers({ events }: { events: TimelineEvent[] }) {
-  const rows = events.filter((e) => e.type === "TRANSFERRED_TO").sort((a, b) => String(b.when).localeCompare(String(a.when))).slice(0, 6);
+  // Only transfers from transaction records: they carry an exact amount and a transaction ID. Amounts extracted from
+  // narrative text can lose their unit ("GBP 58 million" -> 58), so those stay in the graph and timeline views.
+  const rows = events.filter((e) => e.type === "TRANSFERRED_TO" && e.properties?.txn_id).sort((a, b) => String(b.when).localeCompare(String(a.when))).slice(0, 6);
   if (!rows.length) return <Empty>No transfers in the graph yet.</Empty>;
   const money = (n: number, c: string) => { try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: c || "GBP", notation: "compact", maximumFractionDigits: 2 }).format(n); } catch { return `${n} ${c}`; } };
   return (

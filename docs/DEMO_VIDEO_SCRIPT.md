@@ -1,5 +1,16 @@
 # Demo video script (about 3 minutes)
 
+> **Generated video:** `demo/out/auditgraph-demo.mp4` (2:49, 1080p), with captions in `demo/out/auditgraph-demo.srt`.
+> `make demo-video` rebuilds it: the narration is written from live API numbers (`demo/build.py`), Playwright records the
+> live site in time with it (`demo/record.cjs`), and ffmpeg adds burned-in captions, the voice and ducked music.
+> **Voice:** synthetic placeholder: Piper TTS, voice `en_GB-northern_english_male-medium`, trained on OpenSLR SLR83
+> (CC BY-SA 4.0; credit this in the video description). No Nigerian-accented synthetic voice was available offline, so
+> the planned Nigerian/West African male voiceover is still to be recorded by a person: record each line of
+> `demo/out/segments.json`, save it as `demo/out/voice/<id>.wav`, then run `build.py tts --durations-only`,
+> `record.cjs` and `build.py assemble`.
+> **Music:** original, synthesized by `demo/build.py music` (no third-party audio).
+> The table below is the earlier storyboard; the generated video follows `demo/out/segments.json`.
+
 **Voice:** recorded by a person: a Nigerian / West African male narrator, calm and confident, natural accent, unhurried
 (about 140 words per minute). It has not been recorded yet. See "Recording guide" below.
 **Captions:** burn in the caption lines below (they match the narration, shortened for reading). The same lines, with

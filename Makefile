@@ -71,3 +71,13 @@ eval-retrieval: eval-graph
 
 eval-pilot: eval-graph
 	$(BENCH_ENV) EVAL_LIMIT=30 ../$(PY) -m fbench.run_eval
+
+# Demo video: narration from live numbers, Piper voice (PIPER_PY = a Python with piper-tts, PIPER_VOICE = .onnx voice),
+# original synthesized music, Playwright recording of the live site, captions and mix. Output: demo/out/auditgraph-demo.mp4
+PIPER_PY ?= python3
+demo-video:
+	$(PY) demo/build.py script
+	$(PIPER_PY) demo/build.py tts
+	$(PY) demo/build.py music
+	node demo/record.cjs
+	$(PY) demo/build.py assemble

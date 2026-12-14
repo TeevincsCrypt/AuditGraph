@@ -12,8 +12,8 @@ import { fmtDate, fmtTs, propsText, relLabel } from "@/lib/utils";
 
 const EXAMPLES = [
   "Find companies connected to Meridian Holdings through shared directors or ownership.",
-  "Who ultimately controls Greyline Trading and what other companies are they connected to?",
-  "Did Greyline Trading's reported stake in Halden Mining change between filings?",
+  "Who ultimately controls Greyline Nominees and what other companies are they connected to?",
+  "Did Greyline Nominees' reported stake in Meridian Holdings change between filings?",
   "Trace the movement of funds that left Meridian Treasury Services.",
   "Who was Meridian Holdings' auditor and CFO on 2024-06-30 compared with today?",
 ];
