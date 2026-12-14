@@ -93,8 +93,8 @@ if (process.env.E2E_LLM === "1") {
   check("Demo shows the read-only notice instead of a write form", await page.getByText("The demo workspace is shared and read-only").isVisible().catch(() => false));
   const demoWrite = await fetch(API + "/api/investigations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "e2e probe" }) });
   check("API refuses visitor writes to the demo", demoWrite.status === 403, `HTTP ${demoWrite.status}`);
-  await page.getByRole("button", { name: "Create my workspace" }).first().click();
-  await page.waitForFunction(() => localStorage.getItem("auditgraph.active") === "mine", null, { timeout: 15000 }).catch(() => {});
+  // Creating a workspace switches to it and reloads the page: wait for that navigation before reading storage.
+  await Promise.all([page.waitForEvent("load", { timeout: 30000 }), page.getByRole("button", { name: "Create my workspace" }).first().click()]);
   await page.waitForLoadState("networkidle");
   const creds = JSON.parse(await page.evaluate(() => localStorage.getItem("auditgraph.workspace")) || "null");
   check("UI creates a private workspace", !!creds?.id);
