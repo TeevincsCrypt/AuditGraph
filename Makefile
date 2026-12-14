@@ -80,4 +80,5 @@ demo-video:
 	$(PIPER_PY) demo/build.py tts
 	$(PY) demo/build.py music
 	node demo/record.cjs
+	$(PY) demo/build.py verify
 	$(PY) demo/build.py assemble

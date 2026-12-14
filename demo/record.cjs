@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node CommonJS script */
-// Records the AuditGraph walkthrough with Playwright, timed to the narration clips in demo/out/segments.json.
-//   node demo/record.cjs            (WEB_URL defaults to the public deployment)
-// Writes demo/out/raw.webm and demo/out/timings.json (when each narration segment starts, in video seconds).
+// Records the AuditGraph walkthrough with Playwright, timed to the narration clips in demo/out/segments.json:
+// landing page -> a new private workspace -> uploading the eight fictional files -> exploring, asking, a case report.
+//   WEB_URL=... API_URL=... node demo/record.cjs      (both default to the public deployment)
+// Writes demo/out/raw.webm, demo/out/timings.json (segment starts and the processing wait to cut, in video seconds)
+// and demo/out/workspace.json (the workspace created on camera, for `build.py verify`; never commit it).
 // Needs `playwright` (local install or on NODE_PATH). Behind an HTTPS proxy the browser is routed through it.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -9,6 +11,12 @@ const path = require("path");
 
 const OUT = path.join(__dirname, "out");
 const WEB = (process.env.WEB_URL || "https://auditgraph.vercel.app").replace(/\/$/, "");
+const API = (process.env.API_URL || "https://auditgraph-api-production.up.railway.app").replace(/\/$/, "");
+const DEMO = path.join(__dirname, "..", "datasets", "demo");
+// Upload order = the order the demo loader uses (oldest effective date first), so later filings supersede earlier ones.
+const FILES = ["company_registry.csv", "meridian_holdings_annual_report_2024.txt", "ownership_records.json", "officers_registry.csv",
+  "transactions.csv", "bastion_capital_partners_disclosure_2025.txt", "meridian_holdings_annual_report_2025.txt",
+  "northstar_ventures_annual_filing_2025.txt"];
 const W = 1600, H = 900;
 const segs = JSON.parse(fs.readFileSync(path.join(OUT, "segments.json"), "utf8"));
 const byId = Object.fromEntries(segs.map((s) => [s.id, s]));
@@ -92,7 +100,20 @@ const CURSOR = `
     await page.waitForLoadState("networkidle").catch(() => {});
   }
 
+  // Upload one file through the drop zone's file chooser, then send it to the pipeline.
+  async function upload(name, ms = 600) {
+    const zone = page.locator("label").filter({ has: page.locator('input[type="file"]') }).first();
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10000 }), click(zone, ms)]);
+    await chooser.setFiles(path.join(DEMO, name));
+    await wait(400);
+    await click(page.getByRole("button", { name: "Ingest into HydraDB" }), ms);
+    await page.locator("li", { hasText: name }).first().waitFor({ timeout: 15000 });
+  }
+  let creds = null;
+  const apiGet = async (p) => (await fetch(API + p, { headers: { "X-Workspace": creds.id, "X-Workspace-Token": creds.token } })).json();
+
   const starts = {};
+  const cuts = [];
   // Run one narrated segment: start the clip, do the actions, then hold until the clip (plus a short gap) has finished.
   async function seg(id, actions, gap = 0.7) {
     const s = byId[id];
@@ -105,6 +126,8 @@ const CURSOR = `
 
   // Landing page
   await page.goto(WEB + "/", { waitUntil: "networkidle" });
+  await page.evaluate(() => { localStorage.removeItem("auditgraph.workspace"); localStorage.removeItem("auditgraph.active"); localStorage.removeItem("auditgraph.apiKey"); });
+  await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector("text=Retrieval quality", { timeout: 20000 }).catch(() => {});
   await wait(600);
   await seg("hero", async () => {
@@ -130,37 +153,111 @@ const CURSOR = `
     await point(page.locator(".recharts-bar-rectangle").nth(5), 900);
   });
   await seg("cta", async () => {
-    await scrollTo(page.getByText("Open a case in the demo workspace"), 1200);
+    await scrollTo(page.getByText("Try the demo, then bring your own documents"), 1200);
     await wait(300);
     await click(page.locator("main a[href='/overview']").last(), 700);
   }, 0.3);
 
-  // App: Overview
+  // The shared demo, then a private workspace of my own
   await page.waitForSelector("text=Risk leads to review", { timeout: 20000 });
   await page.waitForLoadState("networkidle");
-  await seg("overview", async () => {
-    await wait(600);
-    await point(page.getByText("Risk leads to review"), 900);
-    await wait(3000);
-    await point(page.getByText("High", { exact: true }).first(), 700);
-    await wait(2000);
-    await point(page.getByText("HydraDB graph"), 900);
-  });
-  await seg("overview2", async () => {
-    await scrollTo(page.getByText("Risk categories"), 1400);
-    await wait(800);
-    await point(page.getByText("Money movements"), 700);
-    await wait(1200);
-    await scrollTo(page.getByText("Highest-severity leads"), 1400);
-    await point(page.locator("a", { hasText: "Trace" }).first(), 700);
+  await seg("demo", async () => {
+    await wait(500);
+    await point(page.getByText("Demo workspace.", { exact: false }).first(), 900);
+    await wait(2600);
+    await point(page.locator("aside").getByText("Fictional data · read-only"), 900);
+    await wait(1800);
+    await Promise.all([page.waitForEvent("load", { timeout: 30000 }), click(page.locator("aside").getByRole("button", { name: "My workspace" }), 700)]);
+  }, 0.2);
+  await page.waitForSelector("text=Your private workspace is empty", { timeout: 20000 });
+  creds = JSON.parse(await page.evaluate(() => localStorage.getItem("auditgraph.workspace")));
+  fs.writeFileSync(path.join(OUT, "workspace.json"), JSON.stringify(creds));
+  await seg("mine", async () => {
+    await moveTo(130, 135, 500);
+    await point(page.locator("aside").getByText("· private"), 700);
+    await wait(2500);
+    await point(page.getByText("do not upload confidential or personal data"), 900);
+    await wait(2200);
+    for (const t of ["Upload evidence", "Ask the AI Investigator", "Open an investigation"]) {
+      await point(page.getByText(t, { exact: true }).first(), 700);
+      await wait(900);
+    }
   });
 
-  // Data Sources
-  await seg("sources", async () => {
-    await nav("Evidence", "/data-sources", "Data Sources");
+  // Step one: upload evidence
+  await seg("upload_intro", async () => {
+    await click(page.getByRole("link", { name: /Go to Data Sources/ }), 700);
+    await page.waitForSelector("h1:has-text('Data Sources')", { timeout: 20000 });
+    await page.waitForLoadState("networkidle");
+    await wait(800);
+    await point(page.getByText(/PDF, TXT, MD, CSV or JSON/).first(), 900);
+    await wait(2500);
+    await point(page.getByText("Drop a file or click to choose"), 900);
+  });
+  await seg("upload_csv", async () => {
+    await upload(FILES[0], 800);
+    await wait(1500);
+    await point(page.locator("li", { hasText: FILES[0] }).first(), 800);
+  });
+  await seg("upload_report", async () => {
+    await upload(FILES[1], 700);
     await wait(1200);
-    await scrollBy(420, 1500);
-    await point(page.getByText("completed").first(), 800);
+    await point(page.locator("li", { hasText: FILES[1] }).first(), 800);
+  });
+  await seg("upload_rest", async () => {
+    for (const f of FILES.slice(2)) await upload(f, 450);
+  }, 0.4);
+  await seg("processing", async () => {
+    const running = page.locator("li").filter({ has: page.locator(".animate-spin") }).first();
+    await point(running.locator("span", { hasText: "Processing" }).first(), 900).catch(() => {});
+    await wait(2500);
+    await point(page.getByText("Structured mapping").first(), 900).catch(() => {});
+  });
+
+  // Wait off-camera for the pipeline to finish; this span is cut from the final video and the cut is labelled on screen.
+  const cutStart = now();
+  let jobs = [];
+  for (let i = 0; i < 300; i++) {
+    jobs = await apiGet("/api/jobs");
+    if (jobs.length === FILES.length && jobs.every((j) => j.status === "completed" || j.status === "failed")) break;
+    await wait(2000);
+  }
+  const failed = jobs.filter((j) => j.status !== "completed");
+  if (failed.length) throw new Error(`ingestion did not complete: ${failed.map((j) => `${j.filename}: ${j.status} ${j.error || ""}`).join("; ")}`);
+  const waited = Math.round(now() - cutStart);
+  await page.reload({ waitUntil: "networkidle" });
+  await scrollTo(page.getByText("Processing history"), 10);
+  await moveTo(W / 2, H / 2, 10);
+  cuts.push([cutStart, now()]);
+  console.log(`[rec] processing took ${waited}s (cut)`);
+  await page.evaluate((txt) => {
+    const d = document.createElement("div");
+    d.textContent = txt;
+    d.style.cssText = "position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483646;background:#0b0c0e;color:#fff;padding:10px 18px;border-radius:999px;font:600 14px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 5000);
+  }, `⏩  Skipped ahead: processing took ${Math.floor(waited / 60)} min ${waited % 60} s`);
+
+  await seg("done", async () => {
+    await wait(1200);
+    await point(page.getByText("LLM extraction").first(), 900);
+    await wait(1800);
+    await scrollBy(500, 1800);
+  });
+
+  // The workspace's own graph
+  await seg("overview", async () => {
+    await nav("Workspace", "/overview", "Overview");
+    await page.waitForSelector("text=Risk leads to review", { timeout: 20000 });
+    await wait(600);
+    await point(page.getByText("Risk leads to review"), 900);
+    await wait(2200);
+    await point(page.getByText("High", { exact: true }).first(), 700);
+    await wait(1200);
+    await scrollTo(page.getByText("Risk categories"), 1400);
+    await point(page.getByText("Shared Director").first(), 700).catch(() => {});
+    await wait(900);
+    await point(page.getByText("Circular Transactions").first(), 700).catch(() => {});
   });
 
   // Graph Explorer
@@ -183,7 +280,7 @@ const CURSOR = `
     await wait(1000);
     await point(page.getByText(/hop path found/).first(), 700);
     await wait(2500);
-    await point(page.getByText("Bastion Capital Partners").last(), 900);
+    await point(page.getByText("Meridian Holdings PLC").last(), 900);
   });
 
   // Timeline: compare two dates
@@ -201,7 +298,7 @@ const CURSOR = `
     await point(page.locator("li", { hasText: "Greyline Nominees Ltd" }).filter({ hasText: "→" }).first(), 900);
   });
 
-  // AI Investigator
+  // Step two: the AI Investigator
   await seg("ask", async () => {
     await nav("Workspace", "/investigator", "AI Investigator");
     const box = page.locator("textarea").first();
@@ -219,6 +316,22 @@ const CURSOR = `
     await scrollBy(300, 1200);
   });
 
+  // Step three: a case file and its PDF report
+  await seg("case", async () => {
+    await nav("Workspace", "/investigations", "Investigations");
+    await typeInto(page.getByPlaceholder(/Name, e.g./), "Meridian related-party review", 35);
+    await click(page.getByRole("button", { name: "Create", exact: true }), 500);
+    await page.waitForURL(/id=inv_/, { timeout: 15000 });
+    await page.waitForLoadState("networkidle");
+    await pick("Add an entity…", "Meridian Hol", "Meridian Holdings PLC");
+    await wait(600);
+    await pick("Add an entity…", "Viktor", "Viktor Hale");
+    await wait(600);
+    const dl = page.waitForEvent("download", { timeout: 30000 }).catch(() => null);
+    await click(page.getByRole("button", { name: /PDF report/ }).first(), 700);
+    await dl;
+  });
+
   // Benchmarks
   await seg("bench", async () => {
     await nav("Evidence", "/benchmarks", "Benchmarks");
@@ -227,15 +340,6 @@ const CURSOR = `
     await point(page.getByRole("heading", { name: "Answer accuracy" }).first(), 900);
     await wait(3000);
     await scrollBy(700, 2500);
-  });
-
-  // Reports
-  await seg("report", async () => {
-    await nav("Evidence", "/reports", "Reports");
-    await wait(600);
-    const dl = page.waitForEvent("download", { timeout: 30000 }).catch(() => null);
-    await click(page.getByRole("button", { name: /Generate PDF/ }).first(), 700);
-    await dl;
   });
 
   // Close on the landing page
@@ -249,6 +353,6 @@ const CURSOR = `
   await ctx.close();
   await browser.close();
   fs.renameSync(await video.path(), path.join(OUT, "raw.webm"));
-  fs.writeFileSync(path.join(OUT, "timings.json"), JSON.stringify({ starts, end }, null, 2));
+  fs.writeFileSync(path.join(OUT, "timings.json"), JSON.stringify({ starts, cuts, end }, null, 2));
   console.log(`[rec] done: ${end.toFixed(1)}s`);
 })().catch((e) => { console.error(e); process.exit(1); });

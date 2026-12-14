@@ -5,6 +5,7 @@ Steps (run from the repo root; `make demo-video` runs them all):
   $PIPER_PY demo/build.py tts     # synthetic voice per segment (Piper, offline) -> demo/out/voice/*.wav + durations
   python demo/build.py music      # original background music, synthesized here (no third-party audio)
   node demo/record.cjs            # Playwright walkthrough timed to the voice -> demo/out/raw.webm + timings.json
+  python demo/build.py verify     # the workspace created on camera supports every fact the narrator states
   python demo/build.py assemble   # captions (SRT, burned in) + voice + ducked music -> demo/out/auditgraph-demo.mp4
 
 Every figure the narrator says is read from the live API (or the committed benchmark results it serves) when the
@@ -43,18 +44,13 @@ def pct(x: float) -> str:
 
 
 def script() -> None:
-    stats = get("/api/stats")
+    """Narration for the walkthrough. Figures come from the API; facts about the fictional files come from the demo
+    workspace, which holds the same eight files the video uploads (checked against the new workspace by `verify`)."""
     bench = get("/api/benchmark")
     r = bench["retrieval"]["systems"]
     m = bench.get("metrics")
-    path = get("/api/path?a=person:viktor-hale&b=company:meridian")
-    assert path.get("found") and len(path["steps"]) == 2, "expected the 2-hop Viktor Hale -> Meridian path in the demo data"
-    mid = path["steps"][0]["entity"]["name"]
-    assert path["steps"][1]["relation"]["properties"].get("asset") == "Corvane Logistics Ltd", "narration assumes the Corvane sale edge"
-    cmp_ = get("/api/compare?date_a=2024-12-30&date_b=2025-12-31&entity_id=company:meridian")
-    grey = next(c for c in cmp_["changed"] if c["from"] == "company:greyline-nominees" and c["type"] == "OWNS")
-    old_pct, new_pct = grey["properties"].get("percentage"), str(grey["properties"].get("stake", "")).rstrip("%")
-    sev = stats["risk_by_severity"]
+    facts = story_facts(get)
+    old_pct, new_pct = facts["old_pct"], facts["new_pct"]
 
     acc = ""
     if m and m.get("systems"):
@@ -71,34 +67,95 @@ def script() -> None:
         ("proof", f"And we test the claim. On FinanceBench, a public benchmark of 150 questions over real SEC filings, graph "
                   f"retrieval finds the gold evidence pages {pct(r['graph_rag']['evidence_page_recall_at_k'])} percent of the "
                   f"time, against {pct(r['vector_rag']['evidence_page_recall_at_k'])} percent for vector search on the same text."),
-        ("cta", "And it is free to use. Let's open the app."),
-        ("overview", f"The overview shows what needs attention. Everything in this demo workspace is fictional. Rules that run on "
-                     f"the graph found {stats['risk_indicators']} risk leads, {sev.get('high', 0)} of them high severity, across "
-                     f"{stats['companies']} companies and {stats['people']} people."),
-        ("overview2", "Each lead is a starting point for review, not a verdict. Money movements come straight from the graph, "
-                      "and every lead traces back to its evidence."),
-        ("sources", "Documents come in through Data Sources. Each file is validated, its text is extracted, SelfGraph pulls out "
-                    "the entities and relationships, and the result is written to HydraDB. Every stage is logged."),
+        ("cta", "It is free to use, and you can bring your own documents. Let's open the app."),
+        ("demo", "The app opens on a shared demo workspace: a fictional company network that anyone can explore, read-only. "
+                 "To work on my own documents, I switch to My workspace."),
+        ("mine", "AuditGraph creates a private workspace, with its own graph in HydraDB and a key that stays in this browser. "
+                 "It starts empty, with three steps: upload evidence, ask the investigator, and open a case."),
+        ("upload_intro", "Step one: upload evidence. Data Sources takes PDF and text filings, and CSV or JSON registers. For this "
+                         "walkthrough I'll use a set of fictional filings about Meridian Holdings, so nothing you see is real."),
+        ("upload_csv", "First, a company registry extract, as a CSV. Structured registers don't need a language model: each row "
+                       "maps straight to typed facts, such as where a company is registered."),
+        ("upload_report", "Next, Meridian's 2024 annual report. This is narrative text, so SelfGraph reads it with a language "
+                          "model and extracts the companies, people, stakes and payments it describes."),
+        ("upload_rest", "The other six files go in the same way: ownership records, the officers register, bank transfers, and "
+                        "three filings from 2025. I add them in date order, so newer facts supersede older ones."),
+        ("processing", "Every file passes through the same stages: validation, text extraction, entity extraction, entity "
+                       "resolution, and writing to HydraDB, keeping the source of every fact. Uncertain extractions are flagged."),
+        ("done", "Processing took a few minutes, so we've skipped ahead. All eight files are in, and each one shows how many "
+                 "entities and relationships it added."),
+        ("overview", "Back on the overview, my workspace has a graph of its own. Rules that run on it flag risk leads by "
+                     "severity: shared directors, circular payments, related parties. Each lead is a starting point for "
+                     "review, not a verdict."),
         ("graph", "In the Graph Explorer, I focus on Meridian Holdings. Companies, people, bank accounts and filings are nodes, "
                   "and every edge keeps the document and the sentence it came from."),
-        ("path", f"Path discovery asks HydraDB for real routes between two entities. Viktor Hale reaches Meridian Holdings in two "
-                 f"hops: he is the beneficial owner of {mid}, which bought Corvane Logistics from Meridian for £58 million. "
-                 f"Meridian's annual report calls that buyer an unrelated third party."),
+        ("path", "Path discovery asks HydraDB for real routes between two entities. Viktor Hale reaches Meridian Holdings in two "
+                 "hops. Behind them: he owns Bastion Capital Partners, which bought Corvane Logistics from Meridian for £58 "
+                 "million, and in April 2025 he joined Corvane's board. Meridian's annual report calls the buyer an unrelated "
+                 "third party."),
         ("timeline", f"Facts change, and AuditGraph keeps every version. Comparing the end of 2024 with the end of 2025 shows "
                      f"Greyline Nominees' stake in Meridian Holdings restated from {old_pct} percent to {new_pct} percent."),
-        ("ask", "Now a question in plain English: how is Viktor Hale connected to Meridian Holdings? The AI investigator "
+        ("ask", "Step two: ask the investigator, in plain English. How is Viktor Hale connected to Meridian Holdings? It "
                 "retrieves real paths from HydraDB and answers only from that evidence."),
         ("answer", "Each claim cites a graph fact, and each fact links back to its source document. When the evidence isn't "
                    "there, it says so instead of guessing."),
+        ("case", "Step three: open a case. I create an investigation, add the entities under review, and export a PDF report "
+                 "with the risk leads and their sources, ready for the compliance file."),
         ("bench", "The Benchmarks page documents the method and every number. Both systems get the same documents, the same "
                   "chunks, the same embedding model and the same answer model." + acc),
-        ("report", "Findings export as a PDF report, with every source attached, ready for the compliance file."),
-        ("end", "AuditGraph, built on HydraDB and SelfGraph. Connect the facts. Uncover the risks."),
+        ("end", "AuditGraph is free, and built on HydraDB and SelfGraph. Explore the demo, or bring your own documents to a "
+                "private workspace. Connect the facts. Uncover the risks."),
     ]
     OUT.mkdir(parents=True, exist_ok=True)
     data = [{"id": i, "caption": t, "spoken": spoken(t)} for i, t in segs]
     (OUT / "segments.json").write_text(json.dumps(data, indent=2))
-    print(f"[script] {len(data)} segments, {sum(len(d['caption'].split()) for d in data)} words")
+    (OUT / "facts.json").write_text(json.dumps(facts, indent=2))
+    print(f"[script] {len(data)} segments, {sum(len(d['caption'].split()) for d in data)} words; facts {facts}")
+
+
+def story_facts(fetch) -> dict:
+    """Check the facts the narration states about the fictional files against a graph that holds them, and return the
+    figures it quotes. The path finder may show either 2-hop route (via Bastion or via Corvane), so both are checked."""
+    path = fetch("/api/path?a=person:viktor-hale&b=company:meridian")
+    assert path.get("found") and len(path["steps"]) == 2, "expected a 2-hop Viktor Hale -> Meridian path"
+    v = fetch("/api/entities/person:viktor-hale")["relations"]
+    assert any(r["type"] == "BENEFICIAL_OWNER_OF" and r["to"] == "company:bastion-capital-partners" for r in v), "Hale owns Bastion"
+    assert any(r["type"] == "DIRECTOR_OF" and r["to"] == "company:corvane-logistics"
+               and str(r["properties"].get("appointed", "")).startswith("2025-04") for r in v), "Hale joined Corvane's board in April 2025"
+    b = fetch("/api/entities/company:bastion-capital-partners")["relations"]
+    assert any(r["type"] == "OWNS" and r["to"] == "company:corvane-logistics" for r in b), "Bastion owns Corvane"
+    tx = fetch("/api/entities/bankaccount:ky-bcp-1190")["relations"]  # the sale consideration, from transactions.csv
+    assert any(r["properties"].get("txn_id") == "TX-1005" and r["properties"].get("amount") == 58000000
+               and r["properties"].get("currency") == "GBP" and r["to"] == "bankaccount:gb-mts-0042" for r in tx), "the £58m Corvane payment"
+    cmp_ = fetch("/api/compare?date_a=2024-12-30&date_b=2025-12-31&entity_id=company:meridian")
+    grey = next(c for c in cmp_["changed"] if c["from"] == "company:greyline-nominees" and c["type"] == "OWNS")
+    # The filings restate the stake from 22% to 9%. Extraction may record the new figure as `percentage` or as `stake`.
+    norm = lambda x: str(x).strip().rstrip("%")
+    seen = {norm(x) for vals in (grey.get("changes") or {}).values() for x in vals if x is not None}
+    seen.add(norm(grey["properties"].get("percentage")))
+    assert {"22", "9"} <= seen and norm(next(iter((grey.get("changes") or {"": [None, None]}).values()))[1]) == "9", \
+        f"expected Greyline's stake restated 22% -> 9%, got {grey.get('changes')}"
+    return {"hops": 2, "old_pct": 22, "new_pct": 9}
+
+
+def verify() -> None:
+    """Check that the workspace recorded in the video supports every fact the narrator states about it."""
+    ws = json.loads((OUT / "workspace.json").read_text())
+    hdr = {"X-Workspace": ws["id"], "X-Workspace-Token": ws["token"]}
+
+    def fetch(path: str):
+        req = urllib.request.Request(API + path, headers=hdr)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+
+    said = json.loads((OUT / "facts.json").read_text())
+    got = story_facts(fetch)
+    assert got == said, f"recorded workspace differs from the narration: {got} vs {said}"
+    stats = fetch("/api/stats")
+    cats = stats["risk_by_category"]
+    for c in ("shared_director", "circular_transactions", "related_party"):
+        assert cats.get(c), f"narration names {c} leads, but the recorded workspace has none"
+    print(f"[verify] recorded workspace matches the narration: {got}; {stats['entities']} entities, {stats['risk_indicators']} leads")
 
 
 def spoken(text: str) -> str:
@@ -132,7 +189,7 @@ def tts(durations_only: bool = False) -> None:
     print(f"[tts] {len(segs)} clips, {sum(s['duration'] for s in segs):.1f}s of narration")
 
 
-def music(seconds: float = 300.0, sr: int = 44100) -> None:
+def music(seconds: float = 420.0, sr: int = 44100) -> None:
     """A calm, original ambient bed: Am–F–C–G pads, soft bass and a sparse pluck arpeggio. Synthesized here."""
     import numpy as np
 
@@ -198,34 +255,48 @@ def captions(segs: list[dict], offset: float) -> str:
 
 
 def assemble() -> None:
+    """Mix the recording, voice, music and captions. Spans listed in timings.json "cuts" (waiting for document processing)
+    are removed from the video; the recording shows an on-screen note saying how long was skipped."""
     segs = json.loads((OUT / "segments.json").read_text())
     tim = json.loads((OUT / "timings.json").read_text())
-    for s in segs:
-        s["start"] = tim["starts"][s["id"]]
-    offset = max(0.0, segs[0]["start"] - 0.8)  # trim the blank frames before the landing page has painted
-    end = tim["end"] - offset
-    (OUT / "auditgraph-demo.srt").write_text(captions(segs, offset))
+    offset = max(0.0, tim["starts"][segs[0]["id"]] - 0.8)  # trim the blank frames before the landing page has painted
+    cuts = sorted((a, b) for a, b in tim.get("cuts", []) if b > a)
+    keep, t = [], offset
+    for a, b in cuts:
+        keep.append((t, a))
+        t = b
+    keep.append((t, tim["end"]))
 
-    inputs = ["-ss", f"{offset:.3f}", "-t", f"{end:.3f}", "-i", str(OUT / "raw.webm"), "-i", str(OUT / "music.wav")]
+    def out_time(x: float) -> float:  # recording time -> final video time
+        return x - offset - sum(b - a for a, b in cuts if b <= x)
+
+    for s in segs:
+        s["start"] = out_time(tim["starts"][s["id"]])
+    end = sum(b - a for a, b in keep)
+    (OUT / "auditgraph-demo.srt").write_text(captions(segs, 0.0))
+
+    inputs = ["-i", str(OUT / "raw.webm"), "-i", str(OUT / "music.wav")]
     for s in segs:
         inputs += ["-i", str(OUT / "voice" / f"{s['id']}.wav")]
-    delays = [f"[{i + 2}:a]aresample=48000,adelay={int((s['start'] - offset) * 1000)}:all=1[v{i}]" for i, s in enumerate(segs)]
+    trims = [f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS[k{i}]" for i, (a, b) in enumerate(keep)]
+    concat = "".join(f"[k{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=1:a=0[cv]"
+    delays = [f"[{i + 2}:a]aresample=48000,adelay={int(s['start'] * 1000)}:all=1[v{i}]" for i, s in enumerate(segs)]
     vmix = "".join(f"[v{i}]" for i in range(len(segs))) + f"amix=inputs={len(segs)}:normalize=0,volume=1.6[voice]"
-    fc = ";".join(delays + [
+    fc = ";".join(trims + [concat] + delays + [
         vmix,
         "[voice]asplit=2[vo][sc]",
         f"[1:a]aresample=48000,atrim=0:{end:.3f},volume=0.22,afade=t=in:d=2,afade=t=out:st={max(0, end - 4):.3f}:d=4[m]",
         "[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md]",
         "[vo][md]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]",
-        "[0:v]scale=1920:1080:flags=lanczos,fps=30,subtitles=" + str(OUT / "auditgraph-demo.srt").replace(":", r"\:")
+        "[cv]scale=1920:1080:flags=lanczos,fps=30,subtitles=" + str(OUT / "auditgraph-demo.srt").replace(":", r"\:")
         + ":force_style='FontName=Inter,FontSize=11,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=4,"
           "Outline=0,Shadow=0,MarginV=22,Alignment=2'[v]",
     ])
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-           "-movflags", "+faststart", str(OUT / "auditgraph-demo.mp4")]
+           "-t", f"{end:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac",
+           "-b:a", "192k", "-movflags", "+faststart", str(OUT / "auditgraph-demo.mp4")]
     subprocess.run(cmd, check=True)
-    print(f"[assemble] {OUT / 'auditgraph-demo.mp4'} ({end:.1f}s)")
+    print(f"[assemble] {OUT / 'auditgraph-demo.mp4'} ({end:.1f}s; {sum(b - a for a, b in cuts):.0f}s of processing cut)")
 
 
 if __name__ == "__main__":
@@ -236,6 +307,8 @@ if __name__ == "__main__":
         tts(durations_only="--durations-only" in sys.argv)
     elif step == "music":
         music()
+    elif step == "verify":
+        verify()
     elif step == "assemble":
         assemble()
     else:

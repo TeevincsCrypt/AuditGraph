@@ -3,3 +3,5 @@ out/raw.webm
 out/*.webm
 out/music.wav
 out/voice/
+out/workspace.json
+out/facts.json

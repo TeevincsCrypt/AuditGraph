@@ -81,8 +81,8 @@ export default function Landing() {
         <section className="py-12">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 sm:flex-row sm:items-center sm:p-10">
             <div>
-              <h2 className="text-3xl font-semibold tracking-tight text-ink">Open a case in the demo workspace</h2>
-              <p className="mt-2 max-w-xl text-ink/80">AuditGraph is free to use. The demo uses a fictional company network, so you can test ownership chains, circular payments and director overlaps without real personal data.</p>
+              <h2 className="text-3xl font-semibold tracking-tight text-ink">Try the demo, then bring your own documents</h2>
+              <p className="mt-2 max-w-xl text-ink/80">AuditGraph is free to use. The demo workspace is a fictional company network: test ownership chains, circular payments and director overlaps without real personal data. When you are ready, create a private workspace and upload your own filings.</p>
             </div>
             <Link href="/overview" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-night px-6 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-night-3">
               Open the app <ArrowRight className="size-4" />

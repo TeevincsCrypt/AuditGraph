@@ -1,15 +1,24 @@
-# Demo video script (about 3 minutes)
+# Demo video script
 
-> **Generated video:** `demo/out/auditgraph-demo.mp4` (2:49, 1080p), with captions in `demo/out/auditgraph-demo.srt`.
-> `make demo-video` rebuilds it: the narration is written from live API numbers (`demo/build.py`), Playwright records the
-> live site in time with it (`demo/record.cjs`), and ffmpeg adds burned-in captions, the voice and ducked music.
+> **Generated video:** `demo/out/auditgraph-demo.mp4` (1080p), with captions in `demo/out/auditgraph-demo.srt`.
+> **Flow, step by step:** landing page (problem, how it works, benchmark proof) → the app opens on the shared,
+> read-only demo workspace → *My workspace* creates a private workspace → **step 1, upload evidence**: the eight
+> fictional Meridian files are uploaded one by one on Data Sources (a CSV register, then the 2024 annual report, then
+> the other six in date order) and the processing stages are shown → the wait for processing is cut, and an on-screen
+> note says how long it really took → the new workspace's overview, Graph Explorer, path discovery and Timeline →
+> **step 2, the AI Investigator** answers with citations → **step 3, a case**: an investigation with the entities under
+> review and its PDF report → the Benchmarks page → back to the landing page.
+> `make demo-video` rebuilds it: `demo/build.py script` writes the narration (benchmark figures from the API; the facts
+> it states about the fictional files are checked against a graph that holds them), Piper voices it, Playwright records
+> the app in time with it (`demo/record.cjs`), `build.py verify` checks that the workspace created on camera supports
+> every fact the narrator states, and ffmpeg cuts the processing wait and adds burned-in captions, voice and ducked music.
 > **Voice:** synthetic placeholder: Piper TTS, voice `en_GB-northern_english_male-medium`, trained on OpenSLR SLR83
 > (CC BY-SA 4.0; credit this in the video description). No Nigerian-accented synthetic voice was available offline, so
-> the planned Nigerian/West African male voiceover is still to be recorded by a person: record each line of
+> a Nigerian/West African male voiceover can still be recorded by a person: record each line of
 > `demo/out/segments.json`, save it as `demo/out/voice/<id>.wav`, then run `build.py tts --durations-only`,
-> `record.cjs` and `build.py assemble`.
+> `record.cjs`, `build.py verify` and `build.py assemble`.
 > **Music:** original, synthesized by `demo/build.py music` (no third-party audio).
-> The table below is the earlier storyboard; the generated video follows `demo/out/segments.json`.
+> The table below is the earlier storyboard, kept for a human-edited cut; the generated video follows `demo/out/segments.json`.
 
 **Voice:** recorded by a person: a Nigerian / West African male narrator, calm and confident, natural accent, unhurried
 (about 140 words per minute). It has not been recorded yet. See "Recording guide" below.

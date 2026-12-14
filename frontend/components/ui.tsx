@@ -150,11 +150,3 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
   );
 }
 
-export function SyntheticBanner() {
-  return (
-    <div className="mb-4 rounded-xl border border-warning/50 bg-warning/15 px-3 py-2 text-xs text-warning-ink">
-      <AlertTriangle className="mr-1 inline size-3.5" />
-      Demo workspace: every company, person, account and filing here is <b>fictional</b> (synthetic data bundled with AuditGraph). The FinanceBench benchmark uses separate, real SEC documents.
-    </div>
-  );
-}
