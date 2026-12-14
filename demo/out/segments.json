@@ -3,90 +3,90 @@
     "id": "hero",
     "caption": "Risk in a company rarely sits in one document. It hides in the connections between them: who owns whom, who sits on which board, and where the money goes. This is AuditGraph.",
     "spoken": "Risk, in a company, rarely sits in one document. It hides in the connections between them: who owns whom, who sits on which board, and where the money goes. This is [[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]].",
-    "duration": 9.903
+    "duration": 9.961
   },
   {
     "id": "how",
     "caption": "AuditGraph reads filings, registry extracts and transaction records. SelfGraph turns the text into entities and relationships, and HydraDB stores them as a knowledge graph we can walk, question and rewind.",
     "spoken": "[[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]] reads filings, registry extracts and transaction records. Self Graph turns the text into entities and relationships, and Hydra D B stores them as a knowledge graph we can walk, question and rewind.",
-    "duration": 12.132
+    "duration": 12.121
   },
   {
     "id": "proof",
     "caption": "And we test the claim. On FinanceBench, a public benchmark of 150 questions over real SEC filings, graph retrieval finds the gold evidence pages 65 percent of the time, against 26 percent for vector search on the same text.",
     "spoken": "And we test the claim. On Finance Bench, a public benchmark of 150 questions over real S E C filings, graph retrieval finds the gold evidence pages 65 percent of the time, against 26 percent for vector search on the same text.",
-    "duration": 13.259
+    "duration": 12.945
   },
   {
     "id": "cta",
     "caption": "And it is free to use. Let's open the app.",
     "spoken": "And it is free to use. Let's open the app.",
-    "duration": 3.123
+    "duration": 3.193
   },
   {
     "id": "overview",
     "caption": "The overview shows what needs attention. Everything in this demo workspace is fictional. Rules that run on the graph found 32 risk leads, 9 of them high severity, across 14 companies and 6 people.",
     "spoken": "The overview shows what needs attention. Everything in this demo workspace is fictional. Rules that run on the graph found 32 risk leads, 9 of them high severity, across 14 companies and 6 people.",
-    "duration": 11.761
+    "duration": 11.889
   },
   {
     "id": "overview2",
     "caption": "Each lead is a starting point for review, not a verdict. Money movements come straight from the graph, and every lead traces back to its evidence.",
     "spoken": "Each lead is a starting point for review, not a verdict. Money movements come straight from the graph, and every lead traces back to its evidence.",
-    "duration": 7.744
+    "duration": 7.86
   },
   {
     "id": "sources",
     "caption": "Documents come in through Data Sources. Each file is validated, its text is extracted, SelfGraph pulls out the entities and relationships, and the result is written to HydraDB. Every stage is logged.",
     "spoken": "Documents come in through Data Sources. Each file is validated, its text is extracted, Self Graph pulls out the entities and relationships, and the result is written to Hydra D B. Every stage is logged.",
-    "duration": 11.447
+    "duration": 11.575
   },
   {
     "id": "graph",
     "caption": "In the Graph Explorer, I focus on Meridian Holdings. Companies, people, bank accounts and filings are nodes, and every edge keeps the document and the sentence it came from.",
     "spoken": "In the Graph Explorer, I focus on Meridian Holdings. Companies, people, bank accounts and filings are nodes, and every edge keeps the document and the sentence it came from.",
-    "duration": 9.253
+    "duration": 9.207
   },
   {
     "id": "path",
     "caption": "Path discovery asks HydraDB for real routes between two entities. Viktor Hale reaches Meridian Holdings in two hops: he is the beneficial owner of Bastion Capital Partners, which bought Corvane Logistics from Meridian for \u00a358 million. Meridian's annual report calls that buyer an unrelated third party.",
     "spoken": "Path discovery asks Hydra D B for real routes between two entities. Viktor Hale reaches Meridian Holdings in two hops: he is the beneficial owner of Bastion Capital Partners, which bought Corvane Logistics from Meridian for fifty-eight million pounds. Meridian's annual report calls that buyer an unrelated third party.",
-    "duration": 17.972
+    "duration": 17.926
   },
   {
     "id": "timeline",
     "caption": "Facts change, and AuditGraph keeps every version. Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in Meridian Holdings restated from 22 percent to 9 percent.",
     "spoken": "Facts change, and [[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]] keeps every version. Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in Meridian Holdings restated from 22 percent to 9 percent.",
-    "duration": 11.366
+    "duration": 11.807
   },
   {
     "id": "ask",
     "caption": "Now a question in plain English: how is Viktor Hale connected to Meridian Holdings? The AI investigator retrieves real paths from HydraDB and answers only from that evidence.",
     "spoken": "Now a question in plain English: how is Viktor Hale connected to Meridian Holdings? The AI investigator retrieves real paths from Hydra D B and answers only from that evidence.",
-    "duration": 10.321
+    "duration": 10.472
   },
   {
     "id": "answer",
     "caption": "Each claim cites a graph fact, and each fact links back to its source document. When the evidence isn't there, it says so instead of guessing.",
     "spoken": "Each claim cites a graph fact, and each fact links back to its source document. When the evidence isn't there, it says so instead of guessing.",
-    "duration": 7.233
+    "duration": 7.21
   },
   {
     "id": "bench",
-    "caption": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 34 questions answered so far, graph answers were judged correct 41 percent of the time, against 9 percent for vector search. The full run is still in progress.",
-    "spoken": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 34 questions answered so far, graph answers were judged correct 41 percent of the time, against 9 percent for vector search. The full run is still in progress.",
-    "duration": 19.516
+    "caption": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 43 questions answered so far, graph answers were judged correct 40 percent of the time, against 9 percent for vector search. The full run is still in progress.",
+    "spoken": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 43 questions answered so far, graph answers were judged correct 40 percent of the time, against 9 percent for vector search. The full run is still in progress.",
+    "duration": 19.691
   },
   {
     "id": "report",
     "caption": "Findings export as a PDF report, with every source attached, ready for the compliance file.",
     "spoken": "Findings export as a P D F report, with every source attached, ready for the compliance file.",
-    "duration": 5.654
+    "duration": 5.886
   },
   {
     "id": "end",
     "caption": "AuditGraph, built on HydraDB and SelfGraph. Connect the facts. Uncover the risks.",
     "spoken": "[[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]], built on Hydra D B and Self Graph. Connect the facts. Uncover the risks.",
-    "duration": 6.037
+    "duration": 6.002
   }
 ]
