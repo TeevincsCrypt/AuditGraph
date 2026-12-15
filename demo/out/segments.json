@@ -3,121 +3,121 @@
     "id": "hero",
     "caption": "Risk in a company rarely sits in one document. It hides in the connections between them: who owns whom, who sits on which board, and where the money goes. This is AuditGraph.",
     "spoken": "Risk, in a company, rarely sits in one document. It hides in the connections between them: who owns whom, who sits on which board, and where the money goes. This is [[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]].",
-    "duration": 9.857
+    "duration": 9.938
   },
   {
     "id": "how",
     "caption": "AuditGraph reads filings, registry extracts and transaction records. SelfGraph turns the text into entities and relationships, and HydraDB stores them as a knowledge graph we can walk, question and rewind.",
     "spoken": "[[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]] reads filings, registry extracts and transaction records. Self Graph turns the text into entities and relationships, and Hydra D B stores them as a knowledge graph we can walk, question and rewind.",
-    "duration": 12.26
+    "duration": 12.109
   },
   {
     "id": "proof",
     "caption": "And we test the claim. On FinanceBench, a public benchmark of 150 questions over real SEC filings, graph retrieval finds the gold evidence pages 65 percent of the time, against 26 percent for vector search on the same text.",
     "spoken": "And we test the claim. On Finance Bench, a public benchmark of 150 questions over real S E C filings, graph retrieval finds the gold evidence pages 65 percent of the time, against 26 percent for vector search on the same text.",
-    "duration": 13.235
+    "duration": 13.108
   },
   {
     "id": "cta",
     "caption": "It is free to use, and you can bring your own documents. Let's open the app.",
     "spoken": "It is free to use, and you can bring your own documents. Let's open the app.",
-    "duration": 4.342
+    "duration": 4.563
   },
   {
     "id": "demo",
     "caption": "The app opens on a shared demo workspace: a fictional company network that anyone can explore, read-only. To work on my own documents, I switch to My workspace.",
     "spoken": "The app opens on a shared demo workspace: a fictional company network that anyone can explore, read-only. To work on my own documents, I switch to My workspace.",
-    "duration": 9.091
+    "duration": 8.707
   },
   {
     "id": "mine",
     "caption": "AuditGraph creates a private workspace, with its own graph in HydraDB and a key that stays in this browser. It starts empty, with three steps: upload evidence, ask the investigator, and open a case.",
     "spoken": "[[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]] creates a private workspace, with its own graph in Hydra D B and a key that stays in this browser. It starts empty, with three steps: upload evidence, ask the investigator, and open a case.",
-    "duration": 10.809
+    "duration": 10.693
   },
   {
     "id": "upload_intro",
     "caption": "Step one: upload evidence. Data Sources takes PDF and text filings, and CSV or JSON registers. For this walkthrough I'll use a set of fictional filings about Meridian Holdings, so nothing you see is real.",
     "spoken": "Step one: upload evidence. Data Sources takes P D F and text filings, and CSV or JSON registers. For this walkthrough I'll use a set of fictional filings about Meridian Holdings, so nothing you see is real.",
-    "duration": 13.201
+    "duration": 13.235
   },
   {
     "id": "upload_csv",
     "caption": "First, a company registry extract, as a CSV. Structured registers don't need a language model: each row maps straight to typed facts, such as where a company is registered.",
     "spoken": "First, a company registry extract, as a CSV. Structured registers don't need a language model: each row maps straight to typed facts, such as where a company is registered.",
-    "duration": 9.334
+    "duration": 9.427
   },
   {
     "id": "upload_report",
     "caption": "Next, Meridian's 2024 annual report. This is narrative text, so SelfGraph reads it with a language model and extracts the companies, people, stakes and payments it describes.",
     "spoken": "Next, Meridian's 2024 annual report. This is narrative text, so Self Graph reads it with a language model and extracts the companies, people, stakes and payments it describes.",
-    "duration": 10.774
+    "duration": 10.971
   },
   {
     "id": "upload_rest",
     "caption": "The other six files go in the same way: ownership records, the officers register, bank transfers, and three filings from 2025. I add them in date order, so newer facts supersede older ones.",
     "spoken": "The other six files go in the same way: ownership records, the officers register, bank transfers, and three filings from 2025. I add them in date order, so newer facts supersede older ones.",
-    "duration": 11.204
+    "duration": 11.308
   },
   {
     "id": "processing",
     "caption": "Every file passes through the same stages: validation, text extraction, entity extraction, entity resolution, and writing to HydraDB, keeping the source of every fact. Uncertain extractions are flagged.",
     "spoken": "Every file passes through the same stages: validation, text extraction, entity extraction, entity resolution, and writing to Hydra D B, keeping the source of every fact. Uncertain extractions are flagged.",
-    "duration": 11.981
+    "duration": 11.738
   },
   {
     "id": "done",
     "caption": "Processing took a few minutes, so we've skipped ahead. All eight files are in, and each one shows how many entities and relationships it added.",
     "spoken": "Processing took a few minutes, so we've skipped ahead. All eight files are in, and each one shows how many entities and relationships it added.",
-    "duration": 7.964
+    "duration": 7.906
   },
   {
     "id": "overview",
     "caption": "Back on the overview, my workspace has a graph of its own. Rules that run on it flag risk leads by severity: shared directors, circular payments, related parties. Each lead is a starting point for review, not a verdict.",
     "spoken": "Back on the overview, my workspace has a graph of its own. Rules that run on it flag risk leads by severity: shared directors, circular payments, related parties. Each lead is a starting point for review, not a verdict.",
-    "duration": 12.864
+    "duration": 12.794
   },
   {
     "id": "graph",
     "caption": "In the Graph Explorer, I focus on Meridian Holdings. Companies, people, bank accounts and filings are nodes, and every edge keeps the document and the sentence it came from.",
     "spoken": "In the Graph Explorer, I focus on Meridian Holdings. Companies, people, bank accounts and filings are nodes, and every edge keeps the document and the sentence it came from.",
-    "duration": 9.392
+    "duration": 9.404
   },
   {
     "id": "path",
     "caption": "Path discovery asks HydraDB for real routes between two entities. Viktor Hale reaches Meridian Holdings in two hops. Behind them: he owns Bastion Capital Partners, which bought Corvane Logistics from Meridian for \u00a358 million, and in April 2025 he joined Corvane's board. Meridian's annual report calls the buyer an unrelated third party.",
     "spoken": "Path discovery asks Hydra D B for real routes between two entities. Viktor Hale reaches Meridian Holdings in two hops. Behind them: he owns Bastion Capital Partners, which bought Corvane Logistics from Meridian for fifty-eight million pounds, and in April 2025 he joined Corvane's board. Meridian's annual report calls the buyer an unrelated third party.",
-    "duration": 21.722
+    "duration": 22.105
   },
   {
     "id": "timeline",
     "caption": "Facts change, and AuditGraph keeps every version. Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in Meridian Holdings restated from 22 percent to 9 percent.",
     "spoken": "Facts change, and [[ \u02c8\u0254\u02d0d\u026at \u0261\u0279\u02c8\u0251\u02d0f ]] keeps every version. Comparing the end of 2024 with the end of 2025 shows Greyline Nominees' stake in Meridian Holdings restated from 22 percent to 9 percent.",
-    "duration": 11.575
+    "duration": 11.796
   },
   {
     "id": "ask",
     "caption": "Step two: ask the investigator, in plain English. How is Viktor Hale connected to Meridian Holdings? It retrieves real paths from HydraDB and answers only from that evidence.",
     "spoken": "Step two: ask the investigator, in plain English. How is Viktor Hale connected to Meridian Holdings? It retrieves real paths from Hydra D B and answers only from that evidence.",
-    "duration": 11.389
+    "duration": 11.238
   },
   {
     "id": "answer",
     "caption": "Each claim cites a graph fact, and each fact links back to its source document. When the evidence isn't there, it says so instead of guessing.",
     "spoken": "Each claim cites a graph fact, and each fact links back to its source document. When the evidence isn't there, it says so instead of guessing.",
-    "duration": 7.152
+    "duration": 7.175
   },
   {
     "id": "case",
     "caption": "Step three: open a case. I create an investigation, add the entities under review, and export a PDF report with the risk leads and their sources, ready for the compliance file.",
     "spoken": "Step three: open a case. I create an investigation, add the entities under review, and export a P D F report with the risk leads and their sources, ready for the compliance file.",
-    "duration": 10.658
+    "duration": 10.716
   },
   {
     "id": "bench",
-    "caption": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 43 questions answered so far, graph answers were judged correct 40 percent of the time, against 9 percent for vector search. The full run is still in progress.",
-    "spoken": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 43 questions answered so far, graph answers were judged correct 40 percent of the time, against 9 percent for vector search. The full run is still in progress.",
-    "duration": 19.342
+    "caption": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 69 questions answered so far, graph answers were judged correct 45 percent of the time, against 10 percent for vector search. The full run is still in progress.",
+    "spoken": "The Benchmarks page documents the method and every number. Both systems get the same documents, the same chunks, the same embedding model and the same answer model. On the 69 questions answered so far, graph answers were judged correct 45 percent of the time, against 10 percent for vector search. The full run is still in progress.",
+    "duration": 19.493
   },
   {
     "id": "end",
